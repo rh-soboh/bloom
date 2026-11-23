@@ -44,7 +44,7 @@ Day 13: routines can be archived and restored. Archived routines are hidden from
 
 Day 14: added a Progress tab showing the signed-in user's completed habits for the current month, grouped by date. Archived routines remain included in this history.
 
-Day 15 remains: complete the final review. Iteration 2 is not finished yet. Run the updated `supabase-schema.sql` to add the archive field before using archive and restore.
+Day 15: completed the Iteration 2 review and updated the app version to `0.2.0`. The final review checks the scheduled Today list, routine creation and editing, archive and restore, and monthly completion history. Automated tests use a mocked Supabase client, so live account and database behaviour should also be checked in Expo Go. Run the updated `supabase-schema.sql` before using archive and restore if the `is_archived` column is not yet in Supabase.
 
 The daily tasks are in [ITERATION_2_PLAN.md](ITERATION_2_PLAN.md).
 
@@ -138,7 +138,7 @@ routines → habits → habit_completions
 | Iteration | Main result |
 | --- | --- |
 | **1 — Working core** | Authentication, create a routine, view habits and mark them complete. |
-| **2 — Management** | Edit, delete and schedule routines, plus completion history and bottom navigation. |
+| **2 — Management** | Schedule, edit and archive routines, plus completion history and bottom navigation. |
 | **3 — Motivation** | Streaks, points, levels, Focus Sessions and weekly progress. |
 | **4 — Final product** | Notifications, templates, profile, settings, testing, accessibility and final polish. |
 
