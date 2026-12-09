@@ -56,16 +56,29 @@ create table if not exists public.habit_completions (
   unique (habit_id, user_id, completed_on)
 );
 
+-- Store one measured total per habit and date, separate from manual completion.
+create table if not exists public.habit_measurements (
+  id uuid primary key default gen_random_uuid(),
+  habit_id uuid not null references public.habits(id) on delete cascade,
+  user_id uuid not null references auth.users(id) on delete cascade,
+  measured_on date not null default current_date,
+  value numeric not null check (value >= 0),
+  unique (habit_id, user_id, measured_on)
+);
+
 -- Indexes help Supabase find a user's data quickly.
 create index if not exists routines_user_id_index on public.routines(user_id);
 create index if not exists habits_routine_id_index on public.habits(routine_id);
 create index if not exists completions_user_date_index
   on public.habit_completions(user_id, completed_on);
+create index if not exists measurements_user_date_index
+  on public.habit_measurements(user_id, measured_on);
 
 -- Row Level Security stops users from reading or changing another user's data.
 alter table public.routines enable row level security;
 alter table public.habits enable row level security;
 alter table public.habit_completions enable row level security;
+alter table public.habit_measurements enable row level security;
 
 -- A user can only manage routine rows containing their own user ID.
 drop policy if exists "Users manage their routines" on public.routines;
@@ -114,6 +127,31 @@ with check (
     from public.habits
     join public.routines on routines.id = habits.routine_id
     where habits.id = habit_completions.habit_id
+      and routines.user_id = auth.uid()
+  )
+);
+
+-- Measurements are private to the user who owns the habit's routine.
+drop policy if exists "Users manage their habit measurements" on public.habit_measurements;
+create policy "Users manage their habit measurements"
+on public.habit_measurements for all
+using (
+  auth.uid() = user_id
+  and exists (
+    select 1
+    from public.habits
+    join public.routines on routines.id = habits.routine_id
+    where habits.id = habit_measurements.habit_id
+      and routines.user_id = auth.uid()
+  )
+)
+with check (
+  auth.uid() = user_id
+  and exists (
+    select 1
+    from public.habits
+    join public.routines on routines.id = habits.routine_id
+    where habits.id = habit_measurements.habit_id
       and routines.user_id = auth.uid()
   )
 );
