@@ -32,6 +32,20 @@ create table if not exists public.habits (
   created_at timestamptz not null default now()
 );
 
+-- Existing habits stay manual unless the user chooses a tracking method.
+alter table public.habits
+  add column if not exists tracking_method text not null default 'manual'
+    check (tracking_method in (
+      'manual', 'steps', 'distance', 'floors', 'workouts', 'exercise_minutes',
+      'active_energy', 'sleep_duration', 'sleep_schedule', 'phone_free', 'app_usage'
+    )),
+  add column if not exists tracking_unit text
+    check (tracking_unit in (
+      'steps', 'metres', 'floors', 'workouts', 'minutes', 'kilocalories', 'hours', 'days'
+    )),
+  add column if not exists tracking_target numeric
+    check (tracking_target is null or tracking_target > 0);
+
 -- A new row is created whenever a user completes a habit on a date.
 -- The absence of a row means that habit is not completed for that date.
 create table if not exists public.habit_completions (
