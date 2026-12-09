@@ -4,9 +4,41 @@ export type Completion = {
   completed_on: string;
 };
 
+// Manual habits need no device data. Tracked habits use one of these methods.
+export type TrackingMethod =
+  | 'manual'
+  | 'steps'
+  | 'distance'
+  | 'floors'
+  | 'workouts'
+  | 'exercise_minutes'
+  | 'active_energy'
+  | 'sleep_duration'
+  | 'sleep_schedule'
+  | 'phone_free'
+  | 'app_usage';
+
+// Store measured targets in a unit that matches the selected tracking method.
+export type TrackingUnit =
+  | 'steps'
+  | 'metres'
+  | 'floors'
+  | 'workouts'
+  | 'minutes'
+  | 'kilocalories'
+  | 'hours'
+  | 'days';
+
+export type HabitTracking = {
+  method: TrackingMethod;
+  unit: TrackingUnit;
+  target: number | null;
+};
+
 export type Habit = {
   id: string;
   title: string;
+  tracking?: HabitTracking;
 
   habit_completions: Completion[];
 };
