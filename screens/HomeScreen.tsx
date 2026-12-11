@@ -174,7 +174,14 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
                   <View style={styles.habitText}>
                     <Text style={styles.habitTitle}>{habit.title}</Text>
                     <Text style={styles.routineName}>{routineName}</Text>
-                    <StepHabitTracker target={habit.tracking_target} />
+                    <StepHabitTracker
+                      completed={isComplete}
+                      habitId={habit.id}
+                      onCompleted={loadRoutines}
+                      target={habit.tracking_target}
+                      today={today}
+                      userId={userId}
+                    />
                   </View>
                   {isComplete && (
                     <View style={[styles.checkbox, styles.checkboxComplete]}>

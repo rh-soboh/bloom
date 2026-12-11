@@ -1,25 +1,87 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { AppState, Platform, Pressable, Text, View } from 'react-native';
 import { Pedometer } from 'expo-sensors';
 
 import { styles } from '../design/styles/homeStyles';
 import { addSessionSteps, getProgressPercent, getStartOfLocalDay } from '../lib/stepProgress';
+import { completeStepHabit, saveStepMeasurement } from '../lib/saveStepProgress';
 
-type Props = { target: number };
+type Props = {
+  completed: boolean;
+  habitId: string;
+  onCompleted: () => void;
+  target: number;
+  today: string;
+  userId: string;
+};
 
 type TrackerStatus = 'checking' | 'needs-permission' | 'ready' | 'unavailable' | 'unsupported' | 'error';
 
-export function StepHabitTracker({ target }: Props) {
+export function StepHabitTracker({ completed, habitId, onCompleted, target, today, userId }: Props) {
   const [steps, setSteps] = useState<number | null>(null);
   const [status, setStatus] = useState<TrackerStatus>('checking');
   const [retry, setRetry] = useState(0);
+  const [saveError, setSaveError] = useState(false);
+  const lastSavedSteps = useRef<number | null>(null);
+  const completionSaved = useRef(completed);
+  const onCompletedRef = useRef(onCompleted);
+  onCompletedRef.current = onCompleted;
 
   useEffect(() => {
     let isMounted = true;
+    let isSaving = false;
+    let pendingSteps: number | null = null;
     let subscription: { remove: () => void } | undefined;
+
+    async function recordSteps(value: number) {
+      if (!isMounted) return;
+      setSteps(value);
+
+      const needsMeasurement = lastSavedSteps.current === null
+        || Math.abs(value - lastSavedSteps.current) >= 100
+        || (value >= target && !completionSaved.current);
+      const needsCompletion = value >= target && !completionSaved.current;
+      if (!needsMeasurement && !needsCompletion) return;
+
+      if (isSaving) {
+        pendingSteps = value;
+        return;
+      }
+
+      isSaving = true;
+      if (needsMeasurement) {
+        const { error } = await saveStepMeasurement({ habitId, userId, date: today, steps: value });
+        if (error) {
+          if (isMounted) setSaveError(true);
+          isSaving = false;
+          return;
+        }
+        lastSavedSteps.current = value;
+      }
+
+      if (needsCompletion) {
+        const { error } = await completeStepHabit({ habitId, userId, date: today });
+        if (error) {
+          if (isMounted) setSaveError(true);
+          isSaving = false;
+          return;
+        }
+        completionSaved.current = true;
+        onCompletedRef.current();
+      }
+
+      if (isMounted) setSaveError(false);
+      isSaving = false;
+      if (pendingSteps !== null) {
+        const latestSteps = pendingSteps;
+        pendingSteps = null;
+        await recordSteps(latestSteps);
+      }
+    }
 
     async function readTodaySteps() {
       subscription?.remove();
+      lastSavedSteps.current = null;
 
       if (Platform.OS !== 'ios') {
         setStatus('unsupported');
@@ -45,10 +107,10 @@ export function StepHabitTracker({ target }: Props) {
         const result = await Pedometer.getStepCountAsync(getStartOfLocalDay(now), now);
         if (!isMounted) return;
 
-        setSteps(result.steps);
+        await recordSteps(result.steps);
         setStatus('ready');
         subscription = Pedometer.watchStepCount((update) => {
-          if (isMounted) setSteps(addSessionSteps(result.steps, update.steps));
+          void recordSteps(addSessionSteps(result.steps, update.steps));
         });
       } catch {
         if (isMounted) setStatus('error');
@@ -65,7 +127,7 @@ export function StepHabitTracker({ target }: Props) {
       subscription?.remove();
       appStateSubscription.remove();
     };
-  }, [retry]);
+  }, [habitId, retry, target, today, userId]);
 
   async function requestPermission() {
     try {
@@ -101,6 +163,7 @@ export function StepHabitTracker({ target }: Props) {
       <View style={styles.stepTrack}>
         <View style={[styles.stepFill, { width: `${getProgressPercent(steps, target)}%` }]} />
       </View>
+      {saveError && <Text style={styles.stepMessage}>Could not save your step progress.</Text>}
       {steps >= target && <Text style={styles.stepGoalReached}>Step goal reached</Text>}
     </View>
   );
