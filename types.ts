@@ -29,18 +29,21 @@ export type TrackingUnit =
   | 'hours'
   | 'days';
 
-export type HabitTracking = {
-  method: TrackingMethod;
-  unit: TrackingUnit;
-  target: number | null;
+export type HabitMeasurement = {
+  id: string;
+  measured_on: string;
+  value: number;
 };
 
 export type Habit = {
   id: string;
   title: string;
-  tracking?: HabitTracking;
+  tracking_method?: TrackingMethod;
+  tracking_unit?: TrackingUnit | null;
+  tracking_target?: number | null;
 
   habit_completions: Completion[];
+  habit_measurements?: HabitMeasurement[];
 };
 
 export type Routine = {
