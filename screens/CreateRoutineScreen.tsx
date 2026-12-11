@@ -99,8 +99,16 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
     // Update the saved rows first, then add new rows and remove deleted ones.
     for (const habit of savedHabits) {
+      const habitDetails = {
+        title: habit.title.trim(),
+        ...(habit.tracking_method !== 'manual' && {
+          tracking_method: habit.tracking_method,
+          tracking_unit: habit.tracking_unit,
+          tracking_target: habit.tracking_target,
+        }),
+      };
       const { error } = await supabase!.from('habits')
-        .update({ title: habit.title.trim() })
+        .update(habitDetails)
         .eq('id', habit.id)
         .eq('routine_id', routine.id);
       if (error) {
@@ -339,7 +347,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
             </View>
           ))}
 
-          {!routine && <SuggestedHabitPicker disabled={isSaving} onSelect={addSuggestedHabit} />}
+          <SuggestedHabitPicker disabled={isSaving} onSelect={addSuggestedHabit} />
 
           <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }])} style={styles.addHabitButton}>
             <Plus color={colors.primary} size={19} />

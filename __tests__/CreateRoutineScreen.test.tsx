@@ -168,6 +168,46 @@ test('updates the existing routine details without inserting or replacing habits
   expect(onSaved).toHaveBeenCalledTimes(1);
 });
 
+test('keeps tracking settings when an existing tracked habit is renamed', async () => {
+  const user = userEvent.setup();
+  const routineWithTrackedHabit: Routine = {
+    ...existingRoutine,
+    habits: [{
+      ...existingRoutine.habits[0],
+      tracking_method: 'steps',
+      tracking_unit: 'steps',
+      tracking_target: 6000,
+    }],
+  };
+
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} routine={routineWithTrackedHabit} userId="user-1" />);
+  await user.clear(screen.getByLabelText('Habit 1'));
+  await user.type(screen.getByLabelText('Habit 1'), 'Walk 6,000 steps');
+  await user.press(screen.getByRole('button', { name: 'Save Changes' }));
+
+  expect(habitUpdate).toHaveBeenCalledWith({
+    title: 'Walk 6,000 steps',
+    tracking_method: 'steps',
+    tracking_unit: 'steps',
+    tracking_target: 6000,
+  });
+});
+
+test('adds a suggested habit to an existing routine', async () => {
+  const user = userEvent.setup();
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} routine={existingRoutine} userId="user-1" />);
+  await user.press(screen.getByRole('button', { name: 'Add Reach a daily step goal' }));
+  await user.press(screen.getByRole('button', { name: 'Save Changes' }));
+
+  expect(habitInsert).toHaveBeenCalledWith([{
+    routine_id: existingRoutine.id,
+    title: 'Reach a daily step goal',
+    tracking_method: 'steps',
+    tracking_unit: 'steps',
+    tracking_target: 6000,
+  }]);
+});
+
 test('can change a weekly routine to daily and remove its optional time', async () => {
   const user = userEvent.setup();
   await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} routine={existingRoutine} userId="user-1" />);

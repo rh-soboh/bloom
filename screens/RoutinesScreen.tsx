@@ -28,7 +28,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
       .from('routines')
       .select(`
         id, name, schedule_type, selected_days, scheduled_time, is_archived,
-        habits(id, title, habit_completions(id, completed_on))
+        habits(id, title, tracking_method, tracking_unit, tracking_target, habit_completions(id, completed_on))
       `)
       .eq('user_id', userId)
       .order('created_at', { ascending: true });
