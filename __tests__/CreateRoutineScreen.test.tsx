@@ -67,6 +67,23 @@ test('creates a daily routine without an optional time', async () => {
   expect(onSaved).toHaveBeenCalledTimes(1);
 });
 
+test('adds a suggested habit and saves its tracking settings', async () => {
+  const user = userEvent.setup();
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} userId="user-1" />);
+  await user.type(screen.getByPlaceholderText('For example: Morning Routine'), 'Movement');
+  await user.press(screen.getByRole('button', { name: 'Add Reach a daily step goal' }));
+  await user.press(screen.getByRole('button', { name: 'Save Routine' }));
+
+  expect(insertHabits).toHaveBeenCalledWith([{
+    routine_id: 'new-routine',
+    title: 'Reach a daily step goal',
+    tracking_method: 'steps',
+    tracking_unit: 'steps',
+    tracking_target: 6000,
+  }]);
+  expect(onSaved).toHaveBeenCalledTimes(1);
+});
+
 test('rejects a weekly routine until a weekday is selected', async () => {
   const user = userEvent.setup();
   await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} userId="user-1" />);

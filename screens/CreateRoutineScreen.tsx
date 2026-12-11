@@ -17,7 +17,9 @@ import { styles } from '../design/styles/createRoutineStyles';
 import { colors } from '../design/theme';
 import { isValidTime, weekdays } from '../lib/dates';
 import { supabase } from '../lib/supabase';
-import type { Routine } from '../types';
+import { SuggestedHabitPicker } from '../components/SuggestedHabitPicker';
+import type { SuggestedHabit } from '../lib/suggestedHabits';
+import type { Routine, TrackingMethod, TrackingUnit } from '../types';
 
 type Props = {
   onCancel: () => void;
@@ -26,14 +28,28 @@ type Props = {
   userId: string;
 };
 
-type HabitDraft = { id?: string; title: string };
+type HabitDraft = {
+  id?: string;
+  title: string;
+  tracking_method: TrackingMethod;
+  tracking_unit: TrackingUnit | null;
+  tracking_target: number | null;
+};
 
 export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Props) {
   const [routineName, setRoutineName] = useState(routine?.name ?? '');
   const [scheduleType, setScheduleType] = useState<'daily' | 'weekly'>(routine?.schedule_type ?? 'daily');
   const [selectedDays, setSelectedDays] = useState<number[]>(routine?.selected_days ?? []);
   const [habitDrafts, setHabitDrafts] = useState<HabitDraft[]>(() =>
-    routine ? routine.habits.map(({ id, title }) => ({ id, title })) : [{ title: '' }],
+    routine
+      ? routine.habits.map((habit) => ({
+          id: habit.id,
+          title: habit.title,
+          tracking_method: habit.tracking_method ?? 'manual',
+          tracking_unit: habit.tracking_unit ?? null,
+          tracking_target: habit.tracking_target ?? null,
+        }))
+      : [{ title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }],
   );
   const [scheduledTime, setScheduledTime] = useState(routine?.scheduled_time?.slice(0, 5) ?? '');
   const [isSaving, setIsSaving] = useState(false);
@@ -48,6 +64,22 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     setHabitDrafts(habitDrafts.filter((_, itemIndex) => itemIndex !== index));
   }
 
+  function addSuggestedHabit(habit: SuggestedHabit) {
+    const newHabit = {
+      title: habit.title,
+      tracking_method: habit.method,
+      tracking_unit: habit.unit,
+      tracking_target: habit.target,
+    };
+
+    setHabitDrafts((drafts) => {
+      if (drafts.length === 1 && !drafts[0].id && !drafts[0].title.trim()) {
+        return [newHabit];
+      }
+      return [...drafts, newHabit];
+    });
+  }
+
   async function updateExistingHabits() {
     if (!routine) return false;
 
@@ -55,6 +87,11 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     const newHabits = habitDrafts.filter((habit) => !habit.id).map((habit) => ({
       routine_id: routine.id,
       title: habit.title.trim(),
+      ...(habit.tracking_method !== 'manual' && {
+        tracking_method: habit.tracking_method,
+        tracking_unit: habit.tracking_unit,
+        tracking_target: habit.tracking_target,
+      }),
     }));
     const removedIds = routine.habits
       .filter((habit) => !habitDrafts.some((draft) => draft.id === habit.id))
@@ -174,9 +211,14 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     }
 
     // Each child habit uses the new routine ID as its foreign key.
-    const newHabits = cleanHabits.map(({ title }) => ({
+    const newHabits = cleanHabits.map((habit) => ({
       routine_id: newRoutine.id,
-      title,
+      title: habit.title,
+      ...(habit.tracking_method !== 'manual' && {
+        tracking_method: habit.tracking_method,
+        tracking_unit: habit.tracking_unit,
+        tracking_target: habit.tracking_target,
+      }),
     }));
 
     const { error: habitsError } = await supabase!.from('habits').insert(newHabits);
@@ -297,7 +339,9 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
             </View>
           ))}
 
-          <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '' }])} style={styles.addHabitButton}>
+          {!routine && <SuggestedHabitPicker disabled={isSaving} onSelect={addSuggestedHabit} />}
+
+          <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }])} style={styles.addHabitButton}>
             <Plus color={colors.primary} size={19} />
             <Text style={styles.addHabitText}>Add habit</Text>
           </Pressable>
