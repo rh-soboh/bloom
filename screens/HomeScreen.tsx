@@ -13,6 +13,7 @@ import {
 
 import { styles } from '../design/styles/homeStyles';
 import { colors } from '../design/theme';
+import { StepHabitTracker } from '../components/StepHabitTracker';
 import { getLocalDate, isRoutineScheduled } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 import { Habit, Routine } from '../types';
@@ -39,7 +40,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       .from('routines')
       .select(`
         id, name, schedule_type, selected_days, scheduled_time, is_archived,
-        habits(id, title, habit_completions(id, completed_on))
+        habits(id, title, tracking_method, tracking_unit, tracking_target, habit_completions(id, completed_on))
       `)
       .eq('user_id', userId)
       .eq('is_archived', false)
@@ -163,6 +164,26 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
         ) : (
           habits.map(({ habit, routineName }) => {
             const isComplete = Boolean(getCompletionForDate(habit, today));
+
+            if (habit.tracking_method === 'steps' && habit.tracking_target) {
+              return (
+                <View key={habit.id} style={styles.habitCard}>
+                  <View style={styles.habitIcon}>
+                    <Sprout color={colors.primary} size={22} />
+                  </View>
+                  <View style={styles.habitText}>
+                    <Text style={styles.habitTitle}>{habit.title}</Text>
+                    <Text style={styles.routineName}>{routineName}</Text>
+                    <StepHabitTracker target={habit.tracking_target} />
+                  </View>
+                  {isComplete && (
+                    <View style={[styles.checkbox, styles.checkboxComplete]}>
+                      <Check color={colors.white} size={18} strokeWidth={3} />
+                    </View>
+                  )}
+                </View>
+              );
+            }
 
             return (
               <Pressable
