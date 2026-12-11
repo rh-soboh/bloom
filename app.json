@@ -24,6 +24,12 @@
     "plugins": [
       "expo-sqlite",
       [
+        "expo-sensors",
+        {
+          "motionPermission": "Bloom uses motion data to count your steps toward your daily goal."
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "backgroundColor": "#F8FAFC",
