@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Archive, ArchiveRestore, CalendarDays, Lightbulb, Pencil, Plus, Sun } from 'lucide-react-native';
+import { Archive, ArchiveRestore, CalendarDays, Lightbulb, Pencil, Plus, Sun, Trash2 } from 'lucide-react-native';
 import { ActivityIndicator, Alert, AppState, Image, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/routinesStyles';
@@ -67,6 +67,27 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
       [
         { text: 'Cancel', style: 'cancel' },
         { text: 'Archive', style: 'destructive', onPress: () => changeArchiveStatus(routine, true) },
+      ],
+    );
+  }
+
+  async function deleteRoutine(routine: Routine) {
+    const { error } = await supabase!.from('routines')
+      .delete()
+      .eq('id', routine.id)
+      .eq('user_id', userId);
+
+    if (error) Alert.alert('Could not delete routine', error.message);
+    else await loadRoutines();
+  }
+
+  function confirmDelete(routine: Routine) {
+    Alert.alert(
+      'Delete routine?',
+      `“${routine.name}”, its habits and its completion history will be permanently deleted. This cannot be undone.`,
+      [
+        { text: 'Cancel', style: 'cancel' },
+        { text: 'Delete', style: 'destructive', onPress: () => deleteRoutine(routine) },
       ],
     );
   }
@@ -180,11 +201,19 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
                               <Pressable accessibilityLabel={`Archive ${routine.name}`} accessibilityRole="button" hitSlop={8} onPress={() => confirmArchive(routine)} style={styles.editButton}>
                                 <Archive color={colors.muted} size={16} />
                               </Pressable>
+                              <Pressable accessibilityLabel={`Delete ${routine.name}`} accessibilityRole="button" hitSlop={8} onPress={() => confirmDelete(routine)} style={styles.editButton}>
+                                <Trash2 color="#D15C5C" size={16} />
+                              </Pressable>
                             </>
                           ) : (
-                            <Pressable accessibilityLabel={`Restore ${routine.name}`} accessibilityRole="button" hitSlop={8} onPress={() => changeArchiveStatus(routine, false)} style={styles.editButton}>
-                              <ArchiveRestore color={colors.primary} size={16} />
-                            </Pressable>
+                            <>
+                              <Pressable accessibilityLabel={`Restore ${routine.name}`} accessibilityRole="button" hitSlop={8} onPress={() => changeArchiveStatus(routine, false)} style={styles.editButton}>
+                                <ArchiveRestore color={colors.primary} size={16} />
+                              </Pressable>
+                              <Pressable accessibilityLabel={`Delete ${routine.name}`} accessibilityRole="button" hitSlop={8} onPress={() => confirmDelete(routine)} style={styles.editButton}>
+                                <Trash2 color="#D15C5C" size={16} />
+                              </Pressable>
+                            </>
                           )}
                         </View>
                         <View style={styles.sectionHeader}>

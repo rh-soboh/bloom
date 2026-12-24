@@ -26,6 +26,9 @@ const routines: Routine[] = [
 
 const order = jest.fn();
 const filterByUser = jest.fn();
+const deleteByUser = jest.fn();
+const deleteById = jest.fn();
+const deleteRoutine = jest.fn();
 let onAppStateChange: (state: AppStateStatus) => void;
 
 beforeEach(() => {
@@ -38,9 +41,13 @@ beforeEach(() => {
   jest.spyOn(Alert, 'alert').mockImplementation(() => {});
   order.mockResolvedValue({ data: routines, error: null });
   filterByUser.mockReturnValue({ order });
+  deleteByUser.mockResolvedValue({ error: null });
+  deleteById.mockReturnValue({ eq: deleteByUser });
+  deleteRoutine.mockReturnValue({ eq: deleteById });
   (supabase!.from as jest.Mock).mockImplementation(() => ({
     select: () => ({ eq: filterByUser }),
     update: () => ({ eq: () => ({ eq: async () => ({ error: null }) }) }),
+    delete: deleteRoutine,
   }));
 });
 
@@ -138,4 +145,28 @@ test('restores an archived routine to the active list', async () => {
   await user.press(screen.getByRole('button', { name: 'Show active routines' }));
   expect(screen.getByText('Study')).toBeOnTheScreen();
   expect(screen.queryByText('Archived')).toBeNull();
+});
+
+test('asks for confirmation before permanently deleting a routine and its history', async () => {
+  order.mockResolvedValueOnce({ data: routines, error: null });
+  order.mockResolvedValueOnce({ data: [routines[0]], error: null });
+  const user = userEvent.setup();
+  await render(<RoutinesScreen onCreateRoutine={jest.fn()} onEditRoutine={jest.fn()} userId="user-1" />);
+
+  await user.press(screen.getByRole('button', { name: 'Delete Study' }));
+  expect(Alert.alert).toHaveBeenCalledWith(
+    'Delete routine?',
+    expect.stringContaining('completion history will be permanently deleted'),
+    expect.any(Array),
+  );
+  expect(deleteRoutine).not.toHaveBeenCalled();
+
+  const actions = (Alert.alert as jest.Mock).mock.calls[0][2];
+  await act(async () => actions[1].onPress());
+
+  expect(supabase!.from).toHaveBeenCalledWith('routines');
+  expect(deleteRoutine).toHaveBeenCalledTimes(1);
+  expect(deleteById).toHaveBeenCalledWith('id', 'weekly');
+  expect(deleteByUser).toHaveBeenCalledWith('user_id', 'user-1');
+  expect(screen.queryByText('Study')).toBeNull();
 });
