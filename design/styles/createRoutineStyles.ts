@@ -100,6 +100,7 @@ export const styles = StyleSheet.create({
     marginBottom: 0,
     paddingHorizontal: 12,
   },
+  habitIconButton: { alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 10, height: 40, justifyContent: 'center', width: 40 },
   habitInput: { color: colors.text, flex: 1, fontSize: 15, minHeight: 52 },
   savedHabitTitle: { color: colors.text, flex: 1, fontSize: 15, paddingVertical: 16 },
   addHabitButton: {

@@ -38,6 +38,7 @@ export type HabitMeasurement = {
 export type Habit = {
   id: string;
   title: string;
+  icon?: string | null;
   tracking_method?: TrackingMethod;
   tracking_unit?: TrackingUnit | null;
   tracking_target?: number | null;

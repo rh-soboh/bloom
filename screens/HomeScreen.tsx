@@ -15,6 +15,7 @@ import { styles } from '../design/styles/homeStyles';
 import { colors } from '../design/theme';
 import { StepHabitTracker } from '../components/StepHabitTracker';
 import { getLocalDate, isRoutineScheduled } from '../lib/dates';
+import { getHabitIcon } from '../lib/habitIcons';
 import { supabase } from '../lib/supabase';
 import { Habit, Routine } from '../types';
 
@@ -40,7 +41,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       .from('routines')
       .select(`
         id, name, schedule_type, selected_days, scheduled_time, is_archived,
-        habits(id, title, tracking_method, tracking_unit, tracking_target, habit_completions(id, completed_on))
+        habits(*, habit_completions(id, completed_on))
       `)
       .eq('user_id', userId)
       .eq('is_archived', false)
@@ -174,12 +175,13 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
               <View style={styles.routineHabits}>
                 {routine.habits.map((habit) => {
                   const isComplete = Boolean(getCompletionForDate(habit, today));
+                  const HabitIcon = getHabitIcon(habit.icon).Icon;
 
                   if (habit.tracking_method === 'steps' && habit.tracking_target) {
                     return (
                       <View key={habit.id} style={styles.habitCard}>
                         <View style={styles.habitIcon}>
-                          <Sprout color={colors.primary} size={22} />
+                          <HabitIcon color={colors.primary} size={22} />
                         </View>
                         <View style={styles.habitText}>
                           <Text style={styles.habitTitle}>{habit.title}</Text>
@@ -211,7 +213,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
                       style={styles.habitCard}
                     >
                       <View style={styles.habitIcon}>
-                        <Sprout color={colors.primary} size={22} />
+                        <HabitIcon color={colors.primary} size={22} />
                       </View>
                       <View style={styles.habitText}>
                         <Text style={[styles.habitTitle, isComplete && styles.completedTitle]}>

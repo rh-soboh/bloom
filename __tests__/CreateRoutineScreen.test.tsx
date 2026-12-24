@@ -40,7 +40,7 @@ beforeEach(() => {
   habitDelete.mockReturnValue({ in: jest.fn().mockReturnValue({ eq: jest.fn().mockResolvedValue({ error: null }) }) });
   habitInsert.mockResolvedValue({ error: null });
   (supabase!.from as jest.Mock).mockImplementation((table: string) => {
-    if (table === 'routines') return { insert: insertRoutine, update: updateRoutine };
+    if (table === 'routines') return { insert: insertRoutine, update: updateRoutine, delete: () => ({ eq: jest.fn().mockResolvedValue({ error: null }) }) };
     if (table === 'habits') return { insert: habitInsert, update: habitUpdate, delete: habitDelete };
     throw new Error(`Unexpected table: ${table}`);
   });
@@ -341,4 +341,47 @@ test('does not remove the final remaining habit', async () => {
   await user.press(screen.getByRole('button', { name: 'Remove habit 1' }));
   expect(screen.getByLabelText('Habit 1')).toBeOnTheScreen();
   expect(screen.queryByLabelText('Habit 2')).toBeNull();
+});
+
+test('saves chosen icons for each new habit', async () => {
+  const user = userEvent.setup();
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} userId="user-1" />);
+  await user.type(screen.getByLabelText('Routine name'), 'Morning');
+  await user.type(screen.getByLabelText('Habit 1'), 'Read');
+  await user.press(screen.getByRole('button', { name: 'Choose icon for habit 1' }));
+  await user.press(screen.getByRole('radio', { name: 'Open book' }));
+  await user.press(screen.getByRole('button', { name: 'Add habit' }));
+  await user.type(screen.getByLabelText('Habit 2'), 'Walk');
+  await user.press(screen.getByRole('button', { name: 'Save Routine' }));
+
+  expect(insertHabits).toHaveBeenCalledWith([
+    { routine_id: 'new-routine', title: 'Read', icon: 'book-open', tracking_method: 'manual', tracking_unit: null, tracking_target: null },
+    { routine_id: 'new-routine', title: 'Walk', icon: 'sprout', tracking_method: 'manual', tracking_unit: null, tracking_target: null },
+  ]);
+});
+
+test('can change an existing habit back to the sprout icon', async () => {
+  const user = userEvent.setup();
+  const routineWithIcon = { ...existingRoutine, habits: [{ ...existingRoutine.habits[0], icon: 'book' }] };
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} routine={routineWithIcon} userId="user-1" />);
+  await user.press(screen.getByRole('button', { name: 'Choose icon for habit 1' }));
+  expect(screen.getByRole('radio', { name: 'Book', checked: true })).toBeOnTheScreen();
+  await user.press(screen.getByRole('radio', { name: 'Sprout' }));
+  await user.press(screen.getByRole('button', { name: 'Save Changes' }));
+
+  expect(habitUpdate).toHaveBeenCalledWith({ title: 'Read notes', icon: 'sprout' });
+});
+
+test('explains when the database needs the icon migration', async () => {
+  insertHabits.mockResolvedValueOnce({ error: { code: 'PGRST204', message: "Could not find the 'icon' column" } });
+  const user = userEvent.setup();
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} userId="user-1" />);
+  await user.type(screen.getByLabelText('Routine name'), 'Morning');
+  await user.type(screen.getByLabelText('Habit 1'), 'Read');
+  await user.press(screen.getByRole('button', { name: 'Choose icon for habit 1' }));
+  await user.press(screen.getByRole('radio', { name: 'Book' }));
+  await user.press(screen.getByRole('button', { name: 'Save Routine' }));
+
+  expect(Alert.alert).toHaveBeenCalledWith('Could not save habits', expect.stringContaining('database update'));
+  expect(onSaved).not.toHaveBeenCalled();
 });

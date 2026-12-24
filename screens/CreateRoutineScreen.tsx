@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronRight, Clock3, GripVertical, Plus, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight, Clock3, Plus, Trash2 } from 'lucide-react-native';
 import {
   ActivityIndicator,
   Alert,
@@ -18,6 +18,8 @@ import { colors } from '../design/theme';
 import { isValidTime, weekdays } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 import { SuggestedHabitPicker } from '../components/SuggestedHabitPicker';
+import { HabitIconPicker } from '../components/HabitIconPicker';
+import { getHabitIcon } from '../lib/habitIcons';
 import type { SuggestedHabit } from '../lib/suggestedHabits';
 import type { Routine, TrackingMethod, TrackingUnit } from '../types';
 
@@ -31,10 +33,18 @@ type Props = {
 type HabitDraft = {
   id?: string;
   title: string;
+  icon: string;
   tracking_method: TrackingMethod;
   tracking_unit: TrackingUnit | null;
   tracking_target: number | null;
 };
+
+function habitSaveError(error: { message: string; code?: string }) {
+  if ((error.code === 'PGRST204' || error.code === '42703') && error.message.includes('icon')) {
+    return 'Habit icons need a database update first. Run the habit icons migration in your Supabase SQL Editor.';
+  }
+  return error.message;
+}
 
 export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Props) {
   const [routineName, setRoutineName] = useState(routine?.name ?? '');
@@ -45,14 +55,16 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
       ? routine.habits.map((habit) => ({
           id: habit.id,
           title: habit.title,
+          icon: habit.icon ?? 'sprout',
           tracking_method: habit.tracking_method ?? 'manual',
           tracking_unit: habit.tracking_unit ?? null,
           tracking_target: habit.tracking_target ?? null,
         }))
-      : [{ title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }],
+      : [{ title: '', icon: 'sprout', tracking_method: 'manual', tracking_unit: null, tracking_target: null }],
   );
   const [scheduledTime, setScheduledTime] = useState(routine?.scheduled_time?.slice(0, 5) ?? '');
   const [isSaving, setIsSaving] = useState(false);
+  const [iconPickerIndex, setIconPickerIndex] = useState<number | null>(null);
 
   function updateHabitName(index: number, title: string) {
     setHabitDrafts(habitDrafts.map((habit, itemIndex) =>
@@ -67,6 +79,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
   function addSuggestedHabit(habit: SuggestedHabit) {
     const newHabit = {
       title: habit.title,
+      icon: 'sprout',
       tracking_method: habit.method,
       tracking_unit: habit.unit,
       tracking_target: habit.target,
@@ -84,9 +97,12 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     if (!routine) return false;
 
     const savedHabits = habitDrafts.filter((habit): habit is HabitDraft & { id: string } => Boolean(habit.id));
-    const newHabits = habitDrafts.filter((habit) => !habit.id).map((habit) => ({
+    const newDrafts = habitDrafts.filter((habit) => !habit.id);
+    const hasCustomIcon = newDrafts.some((habit) => habit.icon !== 'sprout');
+    const newHabits = newDrafts.map((habit) => ({
       routine_id: routine.id,
       title: habit.title.trim(),
+      ...(hasCustomIcon && { icon: habit.icon }),
       tracking_method: habit.tracking_method,
       tracking_unit: habit.tracking_unit,
       tracking_target: habit.tracking_target,
@@ -99,6 +115,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     for (const habit of savedHabits) {
       const habitDetails = {
         title: habit.title.trim(),
+        ...(habit.icon !== (routine.habits.find((saved) => saved.id === habit.id)?.icon ?? 'sprout') && { icon: habit.icon }),
         ...(habit.tracking_method !== 'manual' && {
           tracking_method: habit.tracking_method,
           tracking_unit: habit.tracking_unit,
@@ -110,7 +127,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
         .eq('id', habit.id)
         .eq('routine_id', routine.id);
       if (error) {
-        Alert.alert('Could not update habit', error.message);
+        Alert.alert('Could not update habit', habitSaveError(error));
         return false;
       }
     }
@@ -118,7 +135,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     if (newHabits.length > 0) {
       const { error } = await supabase!.from('habits').insert(newHabits);
       if (error) {
-        Alert.alert('Could not add habits', error.message);
+        Alert.alert('Could not add habits', habitSaveError(error));
         return false;
       }
     }
@@ -217,9 +234,11 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     }
 
     // Each child habit uses the new routine ID as its foreign key.
+    const hasCustomIcon = cleanHabits.some((habit) => habit.icon !== 'sprout');
     const newHabits = cleanHabits.map((habit) => ({
       routine_id: newRoutine.id,
       title: habit.title,
+      ...(hasCustomIcon && { icon: habit.icon }),
       tracking_method: habit.tracking_method,
       tracking_unit: habit.tracking_unit,
       tracking_target: habit.tracking_target,
@@ -231,7 +250,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
       // Remove the empty parent routine if its habits failed to save.
       await supabase!.from('routines').delete().eq('id', newRoutine.id);
       setIsSaving(false);
-      Alert.alert('Could not save habits', habitsError.message);
+      Alert.alert('Could not save habits', habitSaveError(habitsError));
       return;
     }
 
@@ -241,6 +260,19 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      {iconPickerIndex !== null && (
+        <HabitIconPicker
+          visible
+          selected={habitDrafts[iconPickerIndex].icon}
+          onClose={() => setIconPickerIndex(null)}
+          onSelect={(icon) => {
+            setHabitDrafts((drafts) => drafts.map((habit, index) =>
+              index === iconPickerIndex ? { ...habit, icon } : habit,
+            ));
+            setIconPickerIndex(null);
+          }}
+        />
+      )}
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.safeArea}
@@ -325,30 +357,41 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
               <Text style={styles.habitCount}>{habitDrafts.length}</Text>
             </View>
 
-            {habitDrafts.map((habit, index) => (
-              <View key={habit.id ?? `new-${index}`} style={styles.habitRow}>
-                <GripVertical color="#A5ADBA" size={20} />
-                <TextInput
-                  accessibilityLabel={`Habit ${index + 1}`}
-                  editable={!isSaving}
-                  maxLength={120}
-                  onChangeText={(value) => updateHabitName(index, value)}
-                  placeholder={`Habit ${index + 1}`}
-                  placeholderTextColor={colors.placeholder}
-                  style={styles.habitInput}
-                  value={habit.title}
-                />
-                {habitDrafts.length > 1 && (
-                  <Pressable accessibilityLabel={`Remove habit ${index + 1}`} accessibilityRole="button" disabled={isSaving} onPress={() => removeHabit(index)}>
-                    <Trash2 color="#D15C5C" size={20} />
+            {habitDrafts.map((habit, index) => {
+              const HabitIcon = getHabitIcon(habit.icon).Icon;
+              return (
+                <View key={habit.id ?? `new-${index}`} style={styles.habitRow}>
+                  <Pressable
+                    accessibilityLabel={`Choose icon for habit ${index + 1}`}
+                    accessibilityRole="button"
+                    disabled={isSaving}
+                    onPress={() => setIconPickerIndex(index)}
+                    style={styles.habitIconButton}
+                  >
+                    <HabitIcon color={colors.primary} size={21} />
                   </Pressable>
-                )}
-              </View>
-            ))}
+                  <TextInput
+                    accessibilityLabel={`Habit ${index + 1}`}
+                    editable={!isSaving}
+                    maxLength={120}
+                    onChangeText={(value) => updateHabitName(index, value)}
+                    placeholder={`Habit ${index + 1}`}
+                    placeholderTextColor={colors.placeholder}
+                    style={styles.habitInput}
+                    value={habit.title}
+                  />
+                  {habitDrafts.length > 1 && (
+                    <Pressable accessibilityLabel={`Remove habit ${index + 1}`} accessibilityRole="button" disabled={isSaving} onPress={() => removeHabit(index)}>
+                      <Trash2 color="#D15C5C" size={20} />
+                    </Pressable>
+                  )}
+                </View>
+              );
+            })}
 
             <SuggestedHabitPicker disabled={isSaving} onSelect={addSuggestedHabit} />
 
-            <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }])} style={styles.addHabitButton}>
+            <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '', icon: 'sprout', tracking_method: 'manual', tracking_unit: null, tracking_target: null }])} style={styles.addHabitButton}>
               <Plus color={colors.primary} size={19} />
               <Text style={styles.addHabitText}>Add habit</Text>
             </Pressable>

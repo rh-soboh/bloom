@@ -32,6 +32,10 @@ create table if not exists public.habits (
   created_at timestamptz not null default now()
 );
 
+-- Existing habits keep the original sprout icon.
+alter table public.habits
+  add column if not exists icon text not null default 'sprout';
+
 -- Existing habits stay manual unless the user chooses a tracking method.
 alter table public.habits
   add column if not exists tracking_method text not null default 'manual'
