@@ -1,15 +1,15 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, spacing } from '../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { backgroundColor: colors.background, flex: 1 },
-  page: { flexGrow: 1, padding: 20, paddingBottom: 36 },
+  page: { flexGrow: 1, gap: spacing.lg, padding: 20, paddingBottom: 36 },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 24,
+    marginBottom: 0,
   },
   backButton: {
     alignItems: 'center',
@@ -30,11 +30,10 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     color: colors.text,
     fontSize: 15,
-    marginBottom: 26,
+    marginBottom: 0,
     minHeight: 52,
     paddingHorizontal: 14,
   },
-  frequencySection: { marginBottom: 26 },
   scheduleOptions: {
     backgroundColor: colors.lavender,
     borderRadius: 14,
@@ -58,7 +57,7 @@ export const styles = StyleSheet.create({
   },
   scheduleText: { color: colors.muted, fontSize: 13, fontWeight: '600' },
   selectedScheduleText: { color: colors.primary },
-  weekdays: { flexDirection: 'row', gap: 8, marginTop: 10 },
+  weekdays: { flexDirection: 'row', gap: spacing.sm, marginTop: spacing.sm },
   dayButton: {
     alignItems: 'center',
     backgroundColor: colors.white,
@@ -76,8 +75,9 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 0,
   },
+  habitsSection: { gap: spacing.lg },
   sectionTitle: { color: colors.text, fontSize: 18, fontWeight: '800' },
   habitCount: {
     backgroundColor: colors.lavender,
@@ -96,8 +96,8 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 8,
-    marginBottom: 10,
+    gap: spacing.sm,
+    marginBottom: 0,
     paddingHorizontal: 12,
   },
   habitInput: { color: colors.text, flex: 1, fontSize: 15, minHeight: 52 },
@@ -109,7 +109,7 @@ export const styles = StyleSheet.create({
     borderStyle: 'dashed',
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 7,
+    gap: spacing.sm,
     justifyContent: 'center',
     minHeight: 50,
   },
@@ -121,8 +121,8 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 12,
-    marginTop: 20,
+    gap: spacing.md,
+    marginTop: 0,
     minHeight: 62,
     paddingHorizontal: 14,
     paddingVertical: 11,
@@ -146,7 +146,7 @@ export const styles = StyleSheet.create({
     textAlign: 'right',
     width: 64,
   },
-  actions: { gap: 10, marginTop: 'auto', paddingTop: 36 },
+  actions: { gap: spacing.sm },
   saveButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,

@@ -1,11 +1,11 @@
 import { StyleSheet } from 'react-native';
 
-import { colors } from '../theme';
+import { colors, spacing } from '../theme';
 
 export const styles = StyleSheet.create({
-  section: { gap: 10, marginTop: 28 },
+  section: { gap: spacing.sm },
   title: { color: colors.text, fontSize: 18, fontWeight: '800' },
-  note: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 4 },
+  note: { color: colors.muted, fontSize: 13, lineHeight: 19 },
   card: {
     alignItems: 'center',
     backgroundColor: colors.white,
@@ -13,10 +13,10 @@ export const styles = StyleSheet.create({
     borderRadius: 14,
     borderWidth: 1,
     flexDirection: 'row',
-    gap: 10,
+    gap: spacing.sm,
     padding: 12,
   },
-  details: { flex: 1, gap: 3 },
+  details: { flex: 1, gap: spacing.xs },
   habitTitle: { color: colors.text, fontSize: 14, fontWeight: '700' },
   description: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   target: { color: colors.primary, fontSize: 12, fontWeight: '600' },

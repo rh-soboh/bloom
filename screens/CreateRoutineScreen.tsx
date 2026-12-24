@@ -258,20 +258,22 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
             <View style={styles.headerSpacer} />
           </View>
 
-          <Text style={styles.label}>Routine name</Text>
-          <TextInput
-            accessibilityLabel="Routine name"
-            autoFocus
-            editable={!isSaving}
-            maxLength={80}
-            onChangeText={setRoutineName}
-            placeholder="For example: Morning Routine"
-            placeholderTextColor={colors.placeholder}
-            style={styles.input}
-            value={routineName}
-          />
+          <View>
+            <Text style={styles.label}>Routine name</Text>
+            <TextInput
+              accessibilityLabel="Routine name"
+              autoFocus
+              editable={!isSaving}
+              maxLength={80}
+              onChangeText={setRoutineName}
+              placeholder="For example: Morning Routine"
+              placeholderTextColor={colors.placeholder}
+              style={styles.input}
+              value={routineName}
+            />
+          </View>
 
-          <View style={styles.frequencySection}>
+          <View>
             <Text style={styles.label}>Repeat</Text>
             <View style={styles.scheduleOptions}>
               <Pressable
@@ -321,38 +323,40 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
             )}
           </View>
 
-          <View style={styles.sectionHeader}>
-            <Text style={styles.sectionTitle}>Habits</Text>
-            <Text style={styles.habitCount}>{habitDrafts.length}</Text>
-          </View>
-
-          {habitDrafts.map((habit, index) => (
-            <View key={habit.id ?? `new-${index}`} style={styles.habitRow}>
-              <GripVertical color="#A5ADBA" size={20} />
-              <TextInput
-                accessibilityLabel={`Habit ${index + 1}`}
-                editable={!isSaving}
-                maxLength={120}
-                onChangeText={(value) => updateHabitName(index, value)}
-                placeholder={`Habit ${index + 1}`}
-                placeholderTextColor={colors.placeholder}
-                style={styles.habitInput}
-                value={habit.title}
-              />
-              {habitDrafts.length > 1 && (
-                <Pressable accessibilityLabel={`Remove habit ${index + 1}`} accessibilityRole="button" disabled={isSaving} onPress={() => removeHabit(index)}>
-                  <Trash2 color="#D15C5C" size={20} />
-                </Pressable>
-              )}
+          <View style={styles.habitsSection}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Habits</Text>
+              <Text style={styles.habitCount}>{habitDrafts.length}</Text>
             </View>
-          ))}
 
-          <SuggestedHabitPicker disabled={isSaving} onSelect={addSuggestedHabit} />
+            {habitDrafts.map((habit, index) => (
+              <View key={habit.id ?? `new-${index}`} style={styles.habitRow}>
+                <GripVertical color="#A5ADBA" size={20} />
+                <TextInput
+                  accessibilityLabel={`Habit ${index + 1}`}
+                  editable={!isSaving}
+                  maxLength={120}
+                  onChangeText={(value) => updateHabitName(index, value)}
+                  placeholder={`Habit ${index + 1}`}
+                  placeholderTextColor={colors.placeholder}
+                  style={styles.habitInput}
+                  value={habit.title}
+                />
+                {habitDrafts.length > 1 && (
+                  <Pressable accessibilityLabel={`Remove habit ${index + 1}`} accessibilityRole="button" disabled={isSaving} onPress={() => removeHabit(index)}>
+                    <Trash2 color="#D15C5C" size={20} />
+                  </Pressable>
+                )}
+              </View>
+            ))}
 
-          <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }])} style={styles.addHabitButton}>
-            <Plus color={colors.primary} size={19} />
-            <Text style={styles.addHabitText}>Add habit</Text>
-          </Pressable>
+            <SuggestedHabitPicker disabled={isSaving} onSelect={addSuggestedHabit} />
+
+            <Pressable accessibilityRole="button" disabled={isSaving} onPress={() => setHabitDrafts([...habitDrafts, { title: '', tracking_method: 'manual', tracking_unit: null, tracking_target: null }])} style={styles.addHabitButton}>
+              <Plus color={colors.primary} size={19} />
+              <Text style={styles.addHabitText}>Add habit</Text>
+            </Pressable>
+          </View>
 
           <View style={styles.timeRow}>
             <View style={styles.timeIcon}>
