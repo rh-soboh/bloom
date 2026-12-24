@@ -63,7 +63,7 @@ test('creates a daily routine without an optional time', async () => {
     name: 'Morning', user_id: 'user-1', schedule_type: 'daily',
     selected_days: [], scheduled_time: null,
   });
-  expect(insertHabits).toHaveBeenCalledWith([{ routine_id: 'new-routine', title: 'Read a chapter' }]);
+  expect(insertHabits).toHaveBeenCalledWith([{ routine_id: 'new-routine', title: 'Read a chapter', tracking_method: 'manual', tracking_unit: null, tracking_target: null }]);
   expect(onSaved).toHaveBeenCalledTimes(1);
 });
 
@@ -81,6 +81,39 @@ test('adds a suggested habit and saves its tracking settings', async () => {
     tracking_unit: 'steps',
     tracking_target: 6000,
   }]);
+  expect(onSaved).toHaveBeenCalledTimes(1);
+});
+
+test('saves manual and step habits together with tracking settings for every row', async () => {
+  const user = userEvent.setup();
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} userId="user-1" />);
+  await user.type(screen.getByLabelText('Routine name'), 'Morning');
+  await user.type(screen.getByLabelText('Habit 1'), 'Brush my teeth');
+  await user.press(screen.getByRole('button', { name: 'Add Reach a daily step goal' }));
+  await user.press(screen.getByRole('button', { name: 'Add habit' }));
+  await user.type(screen.getByLabelText('Habit 3'), 'Have breakfast');
+  await user.press(screen.getByRole('button', { name: 'Save Routine' }));
+
+  expect(insertHabits).toHaveBeenCalledWith([
+    { routine_id: 'new-routine', title: 'Brush my teeth', tracking_method: 'manual', tracking_unit: null, tracking_target: null },
+    { routine_id: 'new-routine', title: 'Reach a daily step goal', tracking_method: 'steps', tracking_unit: 'steps', tracking_target: 6000 },
+    { routine_id: 'new-routine', title: 'Have breakfast', tracking_method: 'manual', tracking_unit: null, tracking_target: null },
+  ]);
+  expect(onSaved).toHaveBeenCalledTimes(1);
+});
+
+test('adds manual and step habits together to an existing routine', async () => {
+  const user = userEvent.setup();
+  await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} routine={existingRoutine} userId="user-1" />);
+  await user.press(screen.getByRole('button', { name: 'Add Reach a daily step goal' }));
+  await user.press(screen.getByRole('button', { name: 'Add habit' }));
+  await user.type(screen.getByLabelText('Habit 3'), 'Have breakfast');
+  await user.press(screen.getByRole('button', { name: 'Save Changes' }));
+
+  expect(habitInsert).toHaveBeenCalledWith([
+    { routine_id: existingRoutine.id, title: 'Reach a daily step goal', tracking_method: 'steps', tracking_unit: 'steps', tracking_target: 6000 },
+    { routine_id: existingRoutine.id, title: 'Have breakfast', tracking_method: 'manual', tracking_unit: null, tracking_target: null },
+  ]);
   expect(onSaved).toHaveBeenCalledTimes(1);
 });
 
@@ -284,7 +317,7 @@ test('renames, adds and removes existing habits on the same routine', async () =
   await user.press(screen.getByRole('button', { name: 'Save Changes' }));
 
   expect(habitUpdate).toHaveBeenCalledWith({ title: 'Read a chapter' });
-  expect(habitInsert).toHaveBeenCalledWith([{ routine_id: existingRoutine.id, title: 'Drink water' }]);
+  expect(habitInsert).toHaveBeenCalledWith([{ routine_id: existingRoutine.id, title: 'Drink water', tracking_method: 'manual', tracking_unit: null, tracking_target: null }]);
   expect(habitDelete).toHaveBeenCalledTimes(1);
   expect(onSaved).toHaveBeenCalledTimes(1);
   expect(insertRoutine).not.toHaveBeenCalled();

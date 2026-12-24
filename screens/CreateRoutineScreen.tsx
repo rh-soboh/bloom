@@ -87,11 +87,9 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     const newHabits = habitDrafts.filter((habit) => !habit.id).map((habit) => ({
       routine_id: routine.id,
       title: habit.title.trim(),
-      ...(habit.tracking_method !== 'manual' && {
-        tracking_method: habit.tracking_method,
-        tracking_unit: habit.tracking_unit,
-        tracking_target: habit.tracking_target,
-      }),
+      tracking_method: habit.tracking_method,
+      tracking_unit: habit.tracking_unit,
+      tracking_target: habit.tracking_target,
     }));
     const removedIds = routine.habits
       .filter((habit) => !habitDrafts.some((draft) => draft.id === habit.id))
@@ -222,11 +220,9 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     const newHabits = cleanHabits.map((habit) => ({
       routine_id: newRoutine.id,
       title: habit.title,
-      ...(habit.tracking_method !== 'manual' && {
-        tracking_method: habit.tracking_method,
-        tracking_unit: habit.tracking_unit,
-        tracking_target: habit.tracking_target,
-      }),
+      tracking_method: habit.tracking_method,
+      tracking_unit: habit.tracking_unit,
+      tracking_target: habit.tracking_target,
     }));
 
     const { error: habitsError } = await supabase!.from('habits').insert(newHabits);
