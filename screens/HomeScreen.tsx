@@ -141,7 +141,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Today's habits</Text>
+          <Text style={styles.sectionTitle}>Today's routines</Text>
           <Text style={styles.sectionCount}>{completedCount} of {habits.length}</Text>
         </View>
 
@@ -162,59 +162,69 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
         ) : (
           scheduledRoutines.filter((routine) => routine.habits.length > 0).map((routine) => (
             <View key={routine.id} style={styles.routineGroup} testID={`routine-${routine.id}`}>
-              <Text accessibilityRole="header" style={styles.routineHeading}>{routine.name}</Text>
-              {routine.habits.map((habit) => {
-                const isComplete = Boolean(getCompletionForDate(habit, today));
+              <View style={styles.routineHeader}>
+                <View style={styles.routineHeaderText}>
+                  <Text style={styles.routineLabel}>ROUTINE</Text>
+                  <Text accessibilityRole="header" style={styles.routineHeading}>{routine.name}</Text>
+                </View>
+                <Text style={styles.routineProgress}>
+                  {routine.habits.filter((habit) => getCompletionForDate(habit, today)).length} / {routine.habits.length} done
+                </Text>
+              </View>
+              <View style={styles.routineHabits}>
+                {routine.habits.map((habit) => {
+                  const isComplete = Boolean(getCompletionForDate(habit, today));
 
-                if (habit.tracking_method === 'steps' && habit.tracking_target) {
+                  if (habit.tracking_method === 'steps' && habit.tracking_target) {
+                    return (
+                      <View key={habit.id} style={styles.habitCard}>
+                        <View style={styles.habitIcon}>
+                          <Sprout color={colors.primary} size={22} />
+                        </View>
+                        <View style={styles.habitText}>
+                          <Text style={styles.habitTitle}>{habit.title}</Text>
+                          <StepHabitTracker
+                            completed={isComplete}
+                            habitId={habit.id}
+                            onCompleted={loadRoutines}
+                            target={habit.tracking_target}
+                            today={today}
+                            userId={userId}
+                          />
+                        </View>
+                        {isComplete && (
+                          <View style={[styles.checkbox, styles.checkboxComplete]}>
+                            <Check color={colors.white} size={18} strokeWidth={3} />
+                          </View>
+                        )}
+                      </View>
+                    );
+                  }
+
                   return (
-                    <View key={habit.id} style={styles.habitCard}>
+                    <Pressable
+                      key={habit.id}
+                      accessibilityLabel={habit.title}
+                      accessibilityRole="checkbox"
+                      accessibilityState={{ checked: isComplete }}
+                      onPress={() => toggleHabit(habit)}
+                      style={styles.habitCard}
+                    >
                       <View style={styles.habitIcon}>
                         <Sprout color={colors.primary} size={22} />
                       </View>
                       <View style={styles.habitText}>
-                        <Text style={styles.habitTitle}>{habit.title}</Text>
-                        <StepHabitTracker
-                          completed={isComplete}
-                          habitId={habit.id}
-                          onCompleted={loadRoutines}
-                          target={habit.tracking_target}
-                          today={today}
-                          userId={userId}
-                        />
+                        <Text style={[styles.habitTitle, isComplete && styles.completedTitle]}>
+                          {habit.title}
+                        </Text>
                       </View>
-                      {isComplete && (
-                        <View style={[styles.checkbox, styles.checkboxComplete]}>
-                          <Check color={colors.white} size={18} strokeWidth={3} />
-                        </View>
-                      )}
-                    </View>
+                      <View style={[styles.checkbox, isComplete && styles.checkboxComplete]}>
+                        {isComplete && <Check color={colors.white} size={18} strokeWidth={3} />}
+                      </View>
+                    </Pressable>
                   );
-                }
-
-                return (
-                  <Pressable
-                    key={habit.id}
-                    accessibilityLabel={habit.title}
-                    accessibilityRole="checkbox"
-                    accessibilityState={{ checked: isComplete }}
-                    onPress={() => toggleHabit(habit)}
-                    style={styles.habitCard}
-                  >
-                    <View style={styles.habitIcon}>
-                      <Sprout color={colors.primary} size={22} />
-                    </View>
-                    <View style={styles.habitText}>
-                      <Text style={[styles.habitTitle, isComplete && styles.completedTitle]}>
-                        {habit.title}
-                      </Text>
-                    </View>
-                    <View style={[styles.checkbox, isComplete && styles.checkboxComplete]}>
-                      {isComplete && <Check color={colors.white} size={18} strokeWidth={3} />}
-                    </View>
-                  </Pressable>
-                );
-              })}
+                })}
+              </View>
             </View>
           ))
         )}
