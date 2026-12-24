@@ -13,12 +13,12 @@ type Props = {
 export function SuggestedHabitPicker({ disabled = false, onSelect }: Props) {
   return (
     <View style={styles.section}>
-      <Text style={styles.title}>Suggested trackable habits</Text>
+      <Text style={styles.title}>Automatic step tracking</Text>
       <Text style={styles.note}>
-        Device tracking is still being developed. These goals can be added now, but progress will not update automatically yet.
+        Counts steps from this iPhone while Bloom is open. Apple Health sync is not connected yet.
       </Text>
 
-      {suggestedHabits.map((habit) => (
+      {suggestedHabits.filter((habit) => habit.method === 'steps').map((habit) => (
         <View key={habit.id} style={styles.card}>
           <View style={styles.details}>
             <Text style={styles.habitTitle}>{habit.title}</Text>
