@@ -1,11 +1,18 @@
 import { AppState, type AppStateStatus } from 'react-native';
-import { act, render, screen, userEvent } from '@testing-library/react-native';
+import { act, render, screen, userEvent, within } from '@testing-library/react-native';
 
 import { supabase } from '../lib/supabase';
 import { HomeScreen } from '../screens/HomeScreen';
 import type { Routine } from '../types';
 
 jest.mock('../lib/supabase', () => ({ supabase: { from: jest.fn() } }));
+jest.mock('../components/StepHabitTracker', () => ({
+  StepHabitTracker: ({ target }: { target: number }) => {
+    const React = require('react');
+    const { Text } = require('react-native');
+    return React.createElement(Text, null, `Step target: ${target}`);
+  },
+}));
 
 const routines: Routine[] = [
   {
@@ -59,6 +66,9 @@ test('shows daily and selected weekly habits and counts only those habits', asyn
   expect(screen.getByRole('checkbox', { name: 'Monday revision' })).toBeOnTheScreen();
   expect(screen.queryByText('Tuesday exercise')).toBeNull();
   expect(screen.getByText('1/2')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('routine-daily')).getByRole('checkbox', { name: 'Daily reading' })).toBeOnTheScreen();
+  expect(within(screen.getByTestId('routine-monday')).getByRole('checkbox', { name: 'Monday revision' })).toBeOnTheScreen();
+  expect(screen.queryByTestId('routine-tuesday')).toBeNull();
   expect(routineFilters).toHaveBeenNthCalledWith(1, 'user_id', 'user-1');
   expect(archivedFilter).toHaveBeenCalledWith('is_archived', false);
 });
@@ -89,4 +99,18 @@ test('refreshes scheduled habits when the app returns on the next day', async ()
   expect(screen.queryByText('Monday revision')).toBeNull();
   expect(screen.getByRole('checkbox', { name: 'Tuesday exercise' })).toBeOnTheScreen();
   expect(screen.getByText('0/2')).toBeOnTheScreen();
+});
+
+test('shows step tracking within its routine', async () => {
+  order.mockResolvedValue({
+    data: [{ ...routines[0], habits: [{
+      id: 'walk', title: 'Walk', tracking_method: 'steps', tracking_target: 5000, habit_completions: [],
+    }] }],
+    error: null,
+  });
+  await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
+
+  const routine = within(screen.getByTestId('routine-daily'));
+  expect(routine.getByText('Walk')).toBeOnTheScreen();
+  expect(routine.getByText('Step target: 5000')).toBeOnTheScreen();
 });

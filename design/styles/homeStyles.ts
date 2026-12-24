@@ -93,6 +93,8 @@ export const styles = StyleSheet.create({
     marginTop: 7,
     textAlign: 'center',
   },
+  routineGroup: { marginTop: 8 },
+  routineHeading: { color: colors.text, fontSize: 16, fontWeight: '700', marginBottom: 10 },
   habitCard: {
     alignItems: 'center',
     backgroundColor: colors.white,
@@ -114,7 +116,6 @@ export const styles = StyleSheet.create({
   habitText: { flex: 1, marginLeft: 12 },
   habitTitle: { color: colors.text, fontSize: 15, fontWeight: '700' },
   completedTitle: { color: colors.muted, textDecorationLine: 'line-through' },
-  routineName: { color: colors.muted, fontSize: 11, marginTop: 4 },
   stepMessage: { color: colors.muted, fontSize: 12, marginTop: 6 },
   stepProgress: { gap: 6, marginTop: 8 },
   stepCount: { color: colors.primary, fontSize: 12, fontWeight: '700' },
