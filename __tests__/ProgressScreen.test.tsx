@@ -46,7 +46,7 @@ test('loads this month for the signed-in user and groups completed habits by dat
   expect(eq).toHaveBeenCalledWith('user_id', 'user-1');
   expect(gte).toHaveBeenCalledWith('completed_on', '2026-11-01');
   expect(lt).toHaveBeenCalledWith('completed_on', '2026-12-01');
-  expect(screen.getAllByText('2')).toHaveLength(2);
+  expect(screen.getByTestId('calendar-day-2')).toHaveTextContent('2');
   expect(screen.getByText('Thursday, 19 November')).toBeOnTheScreen();
   expect(screen.getByText('Finish report')).toBeOnTheScreen();
   expect(screen.getByText('Study')).toBeOnTheScreen();

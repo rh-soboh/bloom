@@ -5,6 +5,7 @@ import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react
 import { styles } from '../design/styles/progressStyles';
 import { colors } from '../design/theme';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
+import { SoftBackdrop } from '../components/SoftBackdrop';
 import { getLocalDate } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
 import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
@@ -92,9 +93,15 @@ export function ProgressScreen({ userId }: Props) {
     groups[routineId].entries.push(entry);
     return groups;
   }, {}));
+  const monthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
+  const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
+  const calendarCellCount = Math.ceil((monthStart.getDay() + daysInMonth) / 7) * 7;
+  const completedDates = new Set(entries.map((entry) => entry.completed_on));
+  const completedDayCount = completedDates.size;
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SoftBackdrop />
       <ScrollView contentContainerStyle={styles.page}>
         <Text style={styles.eyebrow}>NOTICE THE GROWTH</Text>
         <Text style={styles.title}>Progress</Text>
@@ -111,6 +118,38 @@ export function ProgressScreen({ userId }: Props) {
             <Text style={styles.monthLabel}>{monthLabel}</Text>
           </View>
         </View>
+
+        {!isLoading && !errorMessage && entries.length > 0 && (
+          <View style={styles.calendarCard}>
+            <View style={styles.calendarHeader}>
+              <View>
+                <Text style={styles.calendarTitle}>Your month at a glance</Text>
+                <Text style={styles.calendarSubtitle}>{completedDayCount} days with a small win</Text>
+              </View>
+              <View style={styles.calendarLegend}>
+                <View style={styles.calendarLegendDot} />
+                <Text style={styles.calendarLegendText}>showed up</Text>
+              </View>
+            </View>
+            <View style={styles.calendarGrid}>
+              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
+                <Text key={`${day}-${index}`} style={styles.weekdayLabel}>{day}</Text>
+              ))}
+              {Array.from({ length: calendarCellCount }, (_, index) => {
+                const day = index - monthStart.getDay() + 1;
+                if (day < 1 || day > daysInMonth) return <View key={`empty-${index}`} />;
+                const date = getLocalDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), day));
+                const hasCompletion = completedDates.has(date);
+                return (
+                  <View key={date} testID={`calendar-day-${day}`} style={[styles.calendarDay, hasCompletion && styles.calendarDayComplete]}>
+                    <Text style={[styles.calendarDayText, hasCompletion && styles.calendarDayTextComplete]}>{day}</Text>
+                    {hasCompletion && <View style={styles.calendarDayDot} />}
+                  </View>
+                );
+              })}
+            </View>
+          </View>
+        )}
 
         {isLoading ? (
           <ScreenSkeleton variant="progress" />
