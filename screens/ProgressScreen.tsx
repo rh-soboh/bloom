@@ -1,17 +1,18 @@
 import { useEffect, useState } from 'react';
-import { Check, Layers } from 'lucide-react-native';
+import { Check } from 'lucide-react-native';
 import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/progressStyles';
 import { colors } from '../design/theme';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { getLocalDate } from '../lib/dates';
+import { getHabitIcon } from '../lib/habitIcons';
 import { supabase } from '../lib/supabase';
 
 type CompletionEntry = {
   id: string;
   completed_on: string;
-  habits: { title: string; routines: { id?: string; name: string } };
+  habits: { title: string; routines: { id?: string; name: string; icon?: string | null } };
 };
 
 type Props = { userId: string };
@@ -43,7 +44,7 @@ export function ProgressScreen({ userId }: Props) {
     const { firstDay, firstDayNextMonth } = getMonthRange(date);
     const { data, error } = await supabase!
       .from('habit_completions')
-      .select('id, completed_on, habits!inner(title, routines!inner(id, name))')
+      .select('id, completed_on, habits!inner(title, routines!inner(id, name, icon))')
       .eq('user_id', userId)
       .gte('completed_on', firstDay)
       .lt('completed_on', firstDayNextMonth)
@@ -122,7 +123,12 @@ export function ProgressScreen({ userId }: Props) {
               {groupedByRoutine(date).map(({ id, name, entries: routineEntries }) => (
                 <View key={`${date}-${id}`} style={styles.routineCard}>
                   <View style={styles.routineHeader}>
-                    <View style={styles.routineIcon}><Layers color={colors.primary} size={17} /></View>
+                    <View style={styles.routineIcon}>
+                      {(() => {
+                        const RoutineIcon = getHabitIcon(routineEntries[0].habits.routines.icon).Icon;
+                        return <RoutineIcon color={colors.primary} size={17} />;
+                      })()}
+                    </View>
                     <Text style={styles.routineTitle}>{name}</Text>
                     <Text style={styles.routineCount}>{routineEntries.length} {routineEntries.length === 1 ? 'habit' : 'habits'}</Text>
                   </View>

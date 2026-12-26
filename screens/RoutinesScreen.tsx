@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Archive, ArchiveRestore, CalendarDays, Lightbulb, Pencil, Plus, Sun, Trash2 } from 'lucide-react-native';
+import { Archive, ArchiveRestore, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react-native';
 import { Alert, AppState, Image, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/routinesStyles';
 import { colors } from '../design/theme';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { getLocalDate, getScheduleLabel, isRoutineScheduled } from '../lib/dates';
+import { getHabitIcon } from '../lib/habitIcons';
 import { supabase } from '../lib/supabase';
 import type { Routine } from '../types';
 
@@ -28,7 +29,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
     const { data, error } = await supabase!
       .from('routines')
       .select(`
-        id, name, schedule_type, selected_days, scheduled_time, is_archived,
+        id, name, icon, schedule_type, selected_days, scheduled_time, is_archived,
         habits(*, habit_completions(id, completed_on))
       `)
       .eq('user_id', userId)
@@ -179,6 +180,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
                     <Text style={styles.detail}>{group.length} {group.length === 1 ? 'routine' : 'routines'}</Text>
                   </View>
                   {group.map((routine) => {
+                    const RoutineIcon = getHabitIcon(routine.icon).Icon;
                     const isDue = isRoutineScheduled(routine, currentDate);
                     const completedCount = isDue ? routine.habits.filter((habit) =>
                       habit.habit_completions.some((completion) => completion.completed_on === today),
@@ -189,9 +191,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
                       <View key={routine.id} style={styles.card}>
                         <View style={styles.cardHeader}>
                           <View style={styles.routineIcon}>
-                            {scheduleType === 'daily'
-                              ? <Sun color={colors.primary} size={20} />
-                              : <CalendarDays color={colors.primary} size={20} />}
+                            <RoutineIcon color={colors.primary} size={20} />
                           </View>
                           <View style={styles.routineDetails}>
                             <Text style={styles.routineName}>{routine.name}</Text>

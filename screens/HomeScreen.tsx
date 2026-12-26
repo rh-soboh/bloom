@@ -43,7 +43,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
     const { data, error } = await supabase!
       .from('routines')
       .select(`
-        id, name, schedule_type, selected_days, scheduled_time, is_archived,
+        id, name, icon, schedule_type, selected_days, scheduled_time, is_archived,
         habits(*, habit_completions(id, completed_on))
       `)
       .eq('user_id', userId)
@@ -238,6 +238,12 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
           scheduledRoutines.filter((routine) => routine.habits.length > 0).map((routine) => (
             <View key={routine.id} style={styles.routineGroup} testID={`routine-${routine.id}`}>
               <View style={styles.routineHeader}>
+                <View style={styles.routineIcon}>
+                  {(() => {
+                    const RoutineIcon = getHabitIcon(routine.icon).Icon;
+                    return <RoutineIcon color={colors.primary} size={19} />;
+                  })()}
+                </View>
                 <View style={styles.routineHeaderText}>
                   <Text style={styles.routineLabel}>ROUTINE</Text>
                   <Text accessibilityRole="header" style={styles.routineHeading}>{routine.name}</Text>

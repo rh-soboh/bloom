@@ -119,6 +119,7 @@ export const styles = StyleSheet.create({
     justifyContent: 'space-between',
     marginBottom: 14,
   },
+  routineIcon: { alignItems: 'center', backgroundColor: colors.lavender, borderCurve: 'continuous', borderRadius: 13, height: 40, justifyContent: 'center', width: 40 },
   routineHeaderText: { flex: 1 },
   routineLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 0.8, marginBottom: 4 },
   routineHeading: { color: colors.text, fontSize: 17, fontWeight: '800' },
