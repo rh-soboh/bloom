@@ -11,7 +11,7 @@ import { supabase } from '../lib/supabase';
 type CompletionEntry = {
   id: string;
   completed_on: string;
-  habits: { title: string; routines: { name: string } };
+  habits: { title: string; routines: { id?: string; name: string } };
 };
 
 type Props = { userId: string };
@@ -43,7 +43,7 @@ export function ProgressScreen({ userId }: Props) {
     const { firstDay, firstDayNextMonth } = getMonthRange(date);
     const { data, error } = await supabase!
       .from('habit_completions')
-      .select('id, completed_on, habits!inner(title, routines!inner(name))')
+      .select('id, completed_on, habits!inner(title, routines!inner(id, name))')
       .eq('user_id', userId)
       .gte('completed_on', firstDay)
       .lt('completed_on', firstDayNextMonth)
@@ -67,11 +67,17 @@ export function ProgressScreen({ userId }: Props) {
     return groups;
   }, {});
   const dates = Object.keys(groupedEntries).sort((first, second) => second.localeCompare(first));
-  const groupedByRoutine = (date: string) => groupedEntries[date].reduce<Record<string, CompletionEntry[]>>((groups, entry) => {
-    const routineName = entry.habits.routines.name;
-    groups[routineName] = [...(groups[routineName] ?? []), entry];
+  const groupedByRoutine = (date: string) => Object.values(groupedEntries[date].reduce<Record<string, {
+    id: string;
+    name: string;
+    entries: CompletionEntry[];
+  }>>((groups, entry) => {
+    const routine = entry.habits.routines;
+    const routineId = routine.id ?? routine.name;
+    groups[routineId] ??= { id: routineId, name: routine.name, entries: [] };
+    groups[routineId].entries.push(entry);
     return groups;
-  }, {});
+  }, {}));
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -113,11 +119,11 @@ export function ProgressScreen({ userId }: Props) {
                   <Text style={styles.dayCountLabel}>done</Text>
                 </View>
               </View>
-              {Object.entries(groupedByRoutine(date)).map(([routineName, routineEntries]) => (
-                <View key={`${date}-${routineName}`} style={styles.routineCard}>
+              {groupedByRoutine(date).map(({ id, name, entries: routineEntries }) => (
+                <View key={`${date}-${id}`} style={styles.routineCard}>
                   <View style={styles.routineHeader}>
                     <View style={styles.routineIcon}><Layers color={colors.primary} size={17} /></View>
-                    <Text style={styles.routineTitle}>{routineName}</Text>
+                    <Text style={styles.routineTitle}>{name}</Text>
                     <Text style={styles.routineCount}>{routineEntries.length} {routineEntries.length === 1 ? 'habit' : 'habits'}</Text>
                   </View>
                   <View style={styles.habitsList}>
