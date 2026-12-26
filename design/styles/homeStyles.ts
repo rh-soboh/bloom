@@ -166,7 +166,7 @@ export const styles = StyleSheet.create({
   checkboxComplete: { backgroundColor: colors.primary, borderColor: colors.primary },
   createButton: {
     alignItems: 'center',
-    backgroundColor: colors.accent,
+    backgroundColor: colors.lavender,
     borderRadius: 100,
     flexDirection: 'row',
     gap: 8,
@@ -174,5 +174,5 @@ export const styles = StyleSheet.create({
     marginTop: 16,
     minHeight: 52,
   },
-  createButtonText: { color: colors.text, fontSize: 15, fontWeight: '700' },
+  createButtonText: { color: colors.primary, fontSize: 15, fontWeight: '700' },
 });

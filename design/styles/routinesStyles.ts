@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
   archiveToggle: { alignSelf: 'flex-end', marginBottom: 16, marginTop: -12, paddingVertical: 8 },
   archiveToggleText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
   addButton: {
-    alignItems: 'center', backgroundColor: colors.accent, borderRadius: 16,
+    alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 16,
     height: 40, justifyContent: 'center', width: 40,
   },
   createButton: {
