@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check, Sparkles } from 'lucide-react-native';
+import { Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react-native';
 import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/progressStyles';
@@ -42,9 +42,7 @@ export function ProgressScreen({ userId }: Props) {
   const monthLabel = currentDate.toLocaleDateString('en-IE', { month: 'long', year: 'numeric' });
 
   async function loadCompletions() {
-    const date = new Date();
-    setCurrentDate(date);
-    const { firstDay, firstDayNextMonth } = getMonthRange(date);
+    const { firstDay, firstDayNextMonth } = getMonthRange(currentDate);
     let { data, error } = await supabase!
       .from('habit_completions')
       .select('id, completed_on, habits!inner(title, routines!inner(id, name, icon))')
@@ -76,7 +74,12 @@ export function ProgressScreen({ userId }: Props) {
       if (state === 'active') loadCompletions();
     });
     return () => subscription.remove();
-  }, [userId]);
+  }, [userId, currentDate.getFullYear(), currentDate.getMonth()]);
+
+  function changeMonth(offset: number) {
+    setSelectedDate(null);
+    setCurrentDate((date) => new Date(date.getFullYear(), date.getMonth() + offset, 1));
+  }
 
   const groupedEntries = entries.reduce<Record<string, CompletionEntry[]>>((groups, entry) => {
     groups[entry.completed_on] = [...(groups[entry.completed_on] ?? []), entry];
@@ -100,6 +103,8 @@ export function ProgressScreen({ userId }: Props) {
   const calendarCellCount = Math.ceil((monthStart.getDay() + daysInMonth) / 7) * 7;
   const completedDates = new Set(entries.map((entry) => entry.completed_on));
   const completedDayCount = completedDates.size;
+  const isCurrentMonth = currentDate.getFullYear() === new Date().getFullYear()
+    && currentDate.getMonth() === new Date().getMonth();
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -121,23 +126,40 @@ export function ProgressScreen({ userId }: Props) {
           </View>
         </View>
 
-        {!isLoading && !errorMessage && entries.length > 0 && (
+        {!isLoading && !errorMessage && (
           <View style={styles.calendarCard}>
             <View style={styles.calendarHeader}>
-              <View>
-                <Text style={styles.calendarTitle}>Your month at a glance</Text>
-                <Text style={styles.calendarSubtitle}>{completedDayCount} days with a small win</Text>
+              <Pressable
+                accessibilityLabel="Previous month"
+                accessibilityRole="button"
+                hitSlop={8}
+                onPress={() => changeMonth(-1)}
+                style={styles.monthButton}
+              >
+                <ChevronLeft color={colors.text} size={19} />
+              </Pressable>
+              <View style={styles.calendarHeading}>
+                <Text style={styles.calendarTitle}>{monthLabel}</Text>
+                <Text style={styles.calendarSubtitle}>
+                  {completedDayCount === 0 ? 'A fresh page to begin' : `${completedDayCount} days with a small win`}
+                </Text>
               </View>
-              <View style={styles.calendarLegend}>
-                <View style={styles.calendarLegendDot} />
-                <Text style={styles.calendarLegendText}>showed up</Text>
-              </View>
+              <Pressable
+                accessibilityLabel="Next month"
+                accessibilityRole="button"
+                disabled={isCurrentMonth}
+                hitSlop={8}
+                onPress={() => changeMonth(1)}
+                style={[styles.monthButton, isCurrentMonth && styles.monthButtonDisabled]}
+              >
+                <ChevronRight color={isCurrentMonth ? colors.placeholder : colors.text} size={19} />
+              </Pressable>
             </View>
             <View style={styles.calendarGrid}>
               {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
                 <Text key={`${day}-${index}`} style={styles.weekdayLabel}>{day}</Text>
               ))}
-              {Array.from({ length: calendarCellCount }, (_, index) => {
+            {Array.from({ length: calendarCellCount }, (_, index) => {
                 const day = index - monthStart.getDay() + 1;
                 if (day < 1 || day > daysInMonth) return <View key={`empty-${index}`} />;
                 const date = getLocalDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), day));

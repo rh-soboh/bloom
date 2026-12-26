@@ -58,6 +58,21 @@ test('shows an empty state when there are no completion records', async () => {
   await render(<ProgressScreen userId="user-1" />);
 
   expect(screen.getByText('No completed habits yet')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Previous month' })).toBeOnTheScreen();
+});
+
+test('browses completion history by month and prevents moving into a future month', async () => {
+  const user = userEvent.setup();
+  await render(<ProgressScreen userId="user-1" />);
+
+  expect(screen.getAllByText('November 2026')).toHaveLength(2);
+  expect(screen.getByRole('button', { name: 'Next month' })).toBeDisabled();
+  await user.press(screen.getByRole('button', { name: 'Previous month' }));
+
+  expect(screen.getAllByText('October 2026')).toHaveLength(2);
+  expect(gte).toHaveBeenLastCalledWith('completed_on', '2026-10-01');
+  expect(lt).toHaveBeenLastCalledWith('completed_on', '2026-11-01');
+  expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
 });
 
 test('filters the routine history by a selected calendar day', async () => {
