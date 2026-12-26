@@ -4,7 +4,7 @@
 
 Keep the habit-tracking extension small. The routine-management work in [ITERATION_2_PLAN.md](ITERATION_2_PLAN.md) remains the core of Iteration 2. In the routine form, show a short **Default habits** list for everyday ideas that use a manual check-in. Keep device-based tracking separate and describe its limits clearly.
 
-The current device-based option is a step goal. Bloom reads the iPhone step count while the app is open. Apple Health sync is not connected, and automatic background or Android step history is not promised. Treat it as an optional experiment rather than a dependable default.
+The current device-based option is a step goal. Bloom reads step counts from the iPhone or Android device pedometer. iPhone can provide today's history from local midnight. Android counts from when Bloom starts listening and saves the measured total so progress can resume when Bloom reopens. Android steps taken while Bloom is closed are not included. Apple Health and Health Connect sync are not connected. Keep these limits clear in the app.
 
 ## Current default habits
 
@@ -14,7 +14,7 @@ The current device-based option is a step goal. Bloom reads the iPhone step coun
 | Read | Manual check-in | A simple daily behaviour |
 | Stretch | Manual check-in | Works without device permissions |
 | Meditate | Manual check-in | A simple wellbeing habit |
-| Reach a daily step goal | Limited iPhone step count while Bloom is open | Clearly separated from manual habits and labeled with its limitation |
+| Reach a daily step goal | iPhone daily count, or Android count while Bloom is open | Clearly separated from manual habits and labeled with its platform limits |
 
 Selecting a default copies it into the user's routine. It does not create habits in the account until the routine is saved. Custom habits remain manual by default.
 
@@ -27,6 +27,7 @@ GPS distance, floors, workout and exercise data, active energy, sleep, and scree
 - The routine form separates manual starter habits from device-tracked options.
 - Manual starters can be added and saved using the existing manual completion flow.
 - The step option describes platform and app-state limits honestly.
+- Android builds include activity-recognition permission and use a development build for device testing.
 - Custom habits remain available and manual by default.
 - No deferred tracker is presented as implemented or automatic.
 - Type checking and automated tests pass.
