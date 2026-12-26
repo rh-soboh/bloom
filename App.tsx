@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, Text, View } from 'react-native';
+import { ActivityIndicator, BackHandler, Platform, Text, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { Session } from '@supabase/supabase-js';
 
@@ -47,6 +47,22 @@ export default function App() {
 
     return () => listener?.data.subscription.unsubscribe();
   }, []);
+
+  useEffect(() => {
+    if (Platform.OS !== 'android') return;
+    const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (currentScreen === 'create-routine') {
+        setCurrentScreen(returnScreen);
+        return true;
+      }
+      if (!session && (currentScreen === 'login' || currentScreen === 'create-account')) {
+        setCurrentScreen('welcome');
+        return true;
+      }
+      return false;
+    });
+    return () => subscription.remove();
+  }, [currentScreen, returnScreen, session]);
 
   if (!isSupabaseConfigured) {
     return (
