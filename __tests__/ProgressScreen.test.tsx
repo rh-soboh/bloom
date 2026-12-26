@@ -39,6 +39,7 @@ afterEach(() => {
 });
 
 test('loads this month for the signed-in user and groups completed habits by date', async () => {
+  const user = userEvent.setup();
   await render(<ProgressScreen userId="user-1" />);
 
   expect(supabase!.from).toHaveBeenCalledWith('habit_completions');
@@ -47,8 +48,9 @@ test('loads this month for the signed-in user and groups completed habits by dat
   expect(gte).toHaveBeenCalledWith('completed_on', '2026-11-01');
   expect(lt).toHaveBeenCalledWith('completed_on', '2026-12-01');
   expect(screen.getByTestId('calendar-day-2')).toHaveTextContent('2');
-  expect(screen.getByText('1 day with a small win')).toBeOnTheScreen();
-  expect(screen.getByText('Thursday, 19 November')).toBeOnTheScreen();
+  await user.press(screen.getByTestId('calendar-day-19'));
+  expect(screen.getAllByText('Thursday, 19 November')).toHaveLength(2);
+  expect(screen.getByText('2 habit completions')).toBeOnTheScreen();
   expect(screen.getByText('Finish report')).toBeOnTheScreen();
   expect(screen.getByText('Study')).toBeOnTheScreen();
   expect(screen.getByText('Record app')).toBeOnTheScreen();
@@ -104,5 +106,6 @@ test('can retry after a database error', async () => {
 
   expect(screen.getByText('Connection failed')).toBeOnTheScreen();
   await user.press(screen.getByRole('button', { name: 'Try again' }));
+  await user.press(screen.getByTestId('calendar-day-19'));
   expect(screen.getByText('Finish report')).toBeOnTheScreen();
 });

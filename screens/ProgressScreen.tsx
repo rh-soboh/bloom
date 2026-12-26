@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Check, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react-native';
+import { Check, Sparkles } from 'lucide-react-native';
 import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/progressStyles';
 import { colors } from '../design/theme';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { SoftBackdrop } from '../components/SoftBackdrop';
+import EventCalendar, { type CalendarEvent } from '../components/ui/event-calendar';
 import { getLocalDate } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
 import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
@@ -35,7 +36,7 @@ function formatCompletionDate(date: string) {
 
 export function ProgressScreen({ userId }: Props) {
   const [entries, setEntries] = useState<CompletionEntry[]>([]);
-  const [selectedDate, setSelectedDate] = useState<string | null>(null);
+  const [selectedDate, setSelectedDate] = useState<string | null>(() => getLocalDate(new Date()));
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -76,11 +77,6 @@ export function ProgressScreen({ userId }: Props) {
     return () => subscription.remove();
   }, [userId, currentDate.getFullYear(), currentDate.getMonth()]);
 
-  function changeMonth(offset: number) {
-    setSelectedDate(null);
-    setCurrentDate((date) => new Date(date.getFullYear(), date.getMonth() + offset, 1));
-  }
-
   const groupedEntries = entries.reduce<Record<string, CompletionEntry[]>>((groups, entry) => {
     groups[entry.completed_on] = [...(groups[entry.completed_on] ?? []), entry];
     return groups;
@@ -98,14 +94,13 @@ export function ProgressScreen({ userId }: Props) {
     groups[routineId].entries.push(entry);
     return groups;
   }, {}));
-  const monthStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), 1);
-  const daysInMonth = new Date(currentDate.getFullYear(), currentDate.getMonth() + 1, 0).getDate();
-  const calendarCellCount = Math.ceil((monthStart.getDay() + daysInMonth) / 7) * 7;
-  const completedDates = new Set(entries.map((entry) => entry.completed_on));
-  const completedDayCount = completedDates.size;
-  const isCurrentMonth = currentDate.getFullYear() === new Date().getFullYear()
-    && currentDate.getMonth() === new Date().getMonth();
-
+  const calendarEvents: CalendarEvent[] = entries.map((entry) => ({
+    id: entry.id,
+    title: entry.habits.title,
+    date: new Date(`${entry.completed_on}T12:00:00`),
+    description: entry.habits.routines.name,
+    tone: 'success',
+  }));
   return (
     <SafeAreaView style={styles.safeArea}>
       <SoftBackdrop />
@@ -127,65 +122,19 @@ export function ProgressScreen({ userId }: Props) {
         </View>
 
         {!isLoading && !errorMessage && (
-          <View style={styles.calendarCard}>
-            <View style={styles.calendarHeader}>
-              <Pressable
-                accessibilityLabel="Previous month"
-                accessibilityRole="button"
-                hitSlop={8}
-                onPress={() => changeMonth(-1)}
-                style={styles.monthButton}
-              >
-                <ChevronLeft color={colors.text} size={19} />
-              </Pressable>
-              <View style={styles.calendarHeading}>
-                <Text style={styles.calendarTitle}>{monthLabel}</Text>
-                <Text style={styles.calendarSubtitle}>
-                  {completedDayCount === 0
-                    ? 'A fresh page to begin'
-                    : `${completedDayCount} ${completedDayCount === 1 ? 'day' : 'days'} with a small win`}
-                </Text>
-              </View>
-              <Pressable
-                accessibilityLabel="Next month"
-                accessibilityRole="button"
-                disabled={isCurrentMonth}
-                hitSlop={8}
-                onPress={() => changeMonth(1)}
-                style={[styles.monthButton, isCurrentMonth && styles.monthButtonDisabled]}
-              >
-                <ChevronRight color={isCurrentMonth ? colors.placeholder : colors.text} size={19} />
-              </Pressable>
-            </View>
-            <View style={styles.calendarGrid}>
-              {['S', 'M', 'T', 'W', 'T', 'F', 'S'].map((day, index) => (
-                <Text key={`${day}-${index}`} style={styles.weekdayLabel}>{day}</Text>
-              ))}
-            {Array.from({ length: calendarCellCount }, (_, index) => {
-                const day = index - monthStart.getDay() + 1;
-                if (day < 1 || day > daysInMonth) {
-                  return <View key={`empty-${index}`} style={styles.calendarEmptyDay} testID={`calendar-empty-${index}`} />;
-                }
-                const date = getLocalDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), day));
-                const hasCompletion = completedDates.has(date);
-                const isSelected = selectedDate === date;
-                return (
-                  <Pressable
-                    accessibilityLabel={`${date}, ${hasCompletion ? 'completed habits' : 'no completions'}`}
-                    accessibilityRole="button"
-                    accessibilityState={{ selected: isSelected }}
-                    key={date}
-                    onPress={() => setSelectedDate(isSelected ? null : date)}
-                    style={[styles.calendarDay, hasCompletion && styles.calendarDayComplete, isSelected && styles.calendarDaySelected]}
-                    testID={`calendar-day-${day}`}
-                  >
-                    <Text style={[styles.calendarDayText, hasCompletion && styles.calendarDayTextComplete, isSelected && styles.calendarDayTextSelected]}>{day}</Text>
-                    {hasCompletion && <View style={styles.calendarDayDot} />}
-                  </Pressable>
-                );
-              })}
-            </View>
-          </View>
+          <EventCalendar
+            events={calendarEvents}
+            locale="en-IE"
+            maxMonth={new Date()}
+            month={currentDate}
+            onMonthChange={(month) => {
+              setCurrentDate(month);
+              setSelectedDate(getLocalDate(month));
+            }}
+            onSelectedDateChange={(date) => setSelectedDate(date ? getLocalDate(date) : null)}
+            selectedDate={selectedDate ? new Date(`${selectedDate}T12:00:00`) : null}
+            weekStartsOn={0}
+          />
         )}
 
         {isLoading ? (
@@ -198,6 +147,11 @@ export function ProgressScreen({ userId }: Props) {
               <Text style={styles.retryText}>Try again</Text>
             </Pressable>
           </View>
+        ) : dates.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No completed habits yet</Text>
+            <Text style={styles.emptyText}>When you complete a habit, it will appear here by date.</Text>
+          </View>
         ) : selectedDate && visibleDates.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>A quiet day</Text>
@@ -205,11 +159,6 @@ export function ProgressScreen({ userId }: Props) {
             <Pressable accessibilityRole="button" onPress={() => setSelectedDate(null)} style={styles.clearDateButton}>
               <Text style={styles.retryText}>Show the whole month</Text>
             </Pressable>
-          </View>
-        ) : dates.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>No completed habits yet</Text>
-            <Text style={styles.emptyText}>When you complete a habit, it will appear here by date.</Text>
           </View>
         ) : (
           <>
