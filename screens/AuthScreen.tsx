@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import { BloomLogo } from '../components/BloomLogo';
+import { SoftBackdrop } from '../components/SoftBackdrop';
 import { styles } from '../design/styles/authStyles';
 import { colors } from '../design/theme';
 import { supabase } from '../lib/supabase';
@@ -49,6 +50,7 @@ export function AuthScreen({ onBack, onCreateAccount }: Props) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SoftBackdrop />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.safeArea}

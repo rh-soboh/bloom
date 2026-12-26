@@ -14,6 +14,7 @@ import {
 } from 'react-native';
 
 import { BloomLogo } from '../components/BloomLogo';
+import { SoftBackdrop } from '../components/SoftBackdrop';
 import { styles } from '../design/styles/createAccountStyles';
 import { colors } from '../design/theme';
 import { supabase } from '../lib/supabase';
@@ -68,6 +69,7 @@ export function CreateAccountScreen({ onBack, onLogin }: Props) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SoftBackdrop />
       <KeyboardAvoidingView
         behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         style={styles.safeArea}
@@ -88,65 +90,66 @@ export function CreateAccountScreen({ onBack, onLogin }: Props) {
             <Text style={styles.subtitle}>Create your account and take the first small step.</Text>
           </View>
 
-          <Field icon={<UserRound color={colors.muted} size={20} />} label="Full name">
-            <TextInput
-              autoComplete="name"
-              onChangeText={setFullName}
-              placeholder="Your name"
-              placeholderTextColor={colors.placeholder}
-              style={styles.input}
-              value={fullName}
-            />
-          </Field>
-          <Field icon={<Mail color={colors.muted} size={20} />} label="Email address">
-            <TextInput
-              autoCapitalize="none"
-              autoComplete="email"
-              keyboardType="email-address"
-              onChangeText={setEmail}
-              placeholder="you@example.com"
-              placeholderTextColor={colors.placeholder}
-              style={styles.input}
-              value={email}
-            />
-          </Field>
-          <Field icon={<LockKeyhole color={colors.muted} size={20} />} label="Password">
-            <TextInput
-              autoCapitalize="none"
-              onChangeText={setPassword}
-              placeholder="At least 8 characters"
-              placeholderTextColor={colors.placeholder}
-              secureTextEntry
-              style={styles.input}
-              value={password}
-            />
-          </Field>
-          <Field icon={<LockKeyhole color={colors.muted} size={20} />} label="Confirm password">
-            <TextInput
-              autoCapitalize="none"
-              onChangeText={setConfirmPassword}
-              placeholder="Repeat your password"
-              placeholderTextColor={colors.placeholder}
-              secureTextEntry
-              style={styles.input}
-              value={confirmPassword}
-            />
-          </Field>
+          <View style={styles.formCard}>
+            <Field icon={<UserRound color={colors.muted} size={20} />} label="Full name">
+              <TextInput
+                autoComplete="name"
+                onChangeText={setFullName}
+                placeholder="Your name"
+                placeholderTextColor={colors.placeholder}
+                style={styles.input}
+                value={fullName}
+              />
+            </Field>
+            <Field icon={<Mail color={colors.muted} size={20} />} label="Email address">
+              <TextInput
+                autoCapitalize="none"
+                autoComplete="email"
+                keyboardType="email-address"
+                onChangeText={setEmail}
+                placeholder="you@example.com"
+                placeholderTextColor={colors.placeholder}
+                style={styles.input}
+                value={email}
+              />
+            </Field>
+            <Field icon={<LockKeyhole color={colors.muted} size={20} />} label="Password">
+              <TextInput
+                autoCapitalize="none"
+                onChangeText={setPassword}
+                placeholder="At least 8 characters"
+                placeholderTextColor={colors.placeholder}
+                secureTextEntry
+                style={styles.input}
+                value={password}
+              />
+            </Field>
+            <Field icon={<LockKeyhole color={colors.muted} size={20} />} label="Confirm password">
+              <TextInput
+                autoCapitalize="none"
+                onChangeText={setConfirmPassword}
+                placeholder="Repeat your password"
+                placeholderTextColor={colors.placeholder}
+                secureTextEntry
+                style={styles.input}
+                value={confirmPassword}
+              />
+            </Field>
 
-          <Pressable disabled={isLoading} onPress={signUp} style={styles.primaryButton}>
-            {isLoading ? (
-              <ActivityIndicator color={colors.white} />
-            ) : (
-              <Text style={styles.primaryButtonText}>Create Account</Text>
-            )}
-          </Pressable>
-
-          <View style={styles.accountRow}>
-            <Text style={styles.accountText}>Already have an account? </Text>
-            <Pressable onPress={onLogin}>
-              <Text style={styles.accountLink}>Login</Text>
+            <Pressable disabled={isLoading} onPress={signUp} style={styles.primaryButton}>
+              {isLoading ? (
+                <ActivityIndicator color={colors.white} />
+              ) : (
+                <Text style={styles.primaryButtonText}>Create Account</Text>
+              )}
             </Pressable>
-          </View>
+
+            <View style={styles.accountRow}>
+              <Text style={styles.accountText}>Already have an account? </Text>
+              <Pressable onPress={onLogin}>
+                <Text style={styles.accountLink}>Login</Text>
+              </Pressable>
+          </View>          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

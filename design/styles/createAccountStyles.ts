@@ -4,7 +4,7 @@ import { colors } from '../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { backgroundColor: colors.background, flex: 1 },
-  page: { flexGrow: 1, padding: 24, paddingBottom: 36 },
+  page: { alignSelf: 'center', flexGrow: 1, maxWidth: 560, padding: 24, paddingBottom: 42, width: '100%' },
   header: { alignItems: 'center', flexDirection: 'row', justifyContent: 'space-between' },
   iconButton: {
     alignItems: 'center',
@@ -25,14 +25,16 @@ export const styles = StyleSheet.create({
     marginBottom: 18,
     width: 64,
   },
-  title: { color: colors.text, fontSize: 30, fontWeight: '800' },
+  title: { color: colors.text, fontSize: 34, fontWeight: '800', letterSpacing: -0.8 },
   subtitle: { color: colors.muted, fontSize: 14, marginTop: 8, textAlign: 'center' },
+  formCard: { backgroundColor: colors.white, borderColor: colors.border, borderCurve: 'continuous', borderRadius: 28, borderWidth: 1, padding: 20 },
   label: { color: colors.text, fontSize: 13, fontWeight: '700', marginBottom: 7 },
   inputRow: {
     alignItems: 'center',
     backgroundColor: colors.white,
     borderColor: colors.border,
-    borderRadius: 14,
+    borderCurve: 'continuous',
+    borderRadius: 18,
     borderWidth: 1,
     flexDirection: 'row',
     gap: 10,
@@ -43,7 +45,8 @@ export const styles = StyleSheet.create({
   primaryButton: {
     alignItems: 'center',
     backgroundColor: colors.primary,
-    borderRadius: 14,
+    borderCurve: 'continuous',
+    borderRadius: 18,
     justifyContent: 'center',
     marginTop: 8,
     minHeight: 52,
