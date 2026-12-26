@@ -8,7 +8,7 @@ test('shows simple manual defaults separately from the limited step tracker', as
   expect(screen.getByText('Default habits')).toBeOnTheScreen();
   expect(screen.getByText(/simple manual check-in/)).toBeOnTheScreen();
   expect(screen.getByText('Device-tracked')).toBeOnTheScreen();
-  expect(screen.getByText(/on iPhone while Bloom is open/)).toBeOnTheScreen();
+  expect(screen.getByText(/iPhone can provide today’s count\. Android counts while Bloom is open/)).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Add Drink water' })).toBeOnTheScreen();
   expect(screen.getByRole('button', { name: 'Add Reach a daily step goal' })).toBeOnTheScreen();
   expect(screen.queryByText('Walk a chosen distance')).toBeNull();

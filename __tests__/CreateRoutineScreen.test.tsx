@@ -60,7 +60,7 @@ test('creates a daily routine without an optional time', async () => {
   await user.press(screen.getByRole('button', { name: 'Save Routine' }));
 
   expect(insertRoutine).toHaveBeenCalledWith({
-    name: 'Morning', user_id: 'user-1', schedule_type: 'daily',
+    name: 'Morning', icon: 'sprout', user_id: 'user-1', schedule_type: 'daily',
     selected_days: [], scheduled_time: null,
   });
   expect(insertHabits).toHaveBeenCalledWith([{ routine_id: 'new-routine', title: 'Read a chapter', tracking_method: 'manual', tracking_unit: null, tracking_target: null }]);
@@ -188,7 +188,7 @@ test('updates the existing routine details without inserting or replacing habits
   await user.press(screen.getByRole('button', { name: 'Save Changes' }));
 
   expect(updateRoutine).toHaveBeenCalledWith({
-    name: 'Evening study', schedule_type: 'weekly', selected_days: [3, 5], scheduled_time: '18:45',
+    name: 'Evening study', icon: 'sprout', schedule_type: 'weekly', selected_days: [3, 5], scheduled_time: '18:45',
   });
   expect(updateFilter).toHaveBeenNthCalledWith(1, 'id', existingRoutine.id);
   expect(updateFilter).toHaveBeenNthCalledWith(2, 'user_id', 'user-1');
@@ -249,7 +249,7 @@ test('can change a weekly routine to daily and remove its optional time', async 
   await user.press(screen.getByRole('button', { name: 'Save Changes' }));
 
   expect(updateRoutine).toHaveBeenCalledWith({
-    name: 'Study', schedule_type: 'daily', selected_days: [], scheduled_time: null,
+    name: 'Study', icon: 'sprout', schedule_type: 'daily', selected_days: [], scheduled_time: null,
   });
 });
 
