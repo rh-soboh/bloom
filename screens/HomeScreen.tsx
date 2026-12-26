@@ -38,10 +38,20 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
   const [undoAction, setUndoAction] = useState<{ habitId: string; title: string; restoreComplete: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(() => new Date());
+  const [selectedDate, setSelectedDate] = useState(() => getLocalDate(new Date()));
   const today = getLocalDate(currentDate);
+  const viewingToday = selectedDate === today;
+  const selectedDateValue = new Date(`${selectedDate}T12:00:00`);
+  const weekStart = new Date(currentDate.getFullYear(), currentDate.getMonth(), currentDate.getDate() - currentDate.getDay());
+  const weekDates = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(weekStart.getFullYear(), weekStart.getMonth(), weekStart.getDate() + index);
+    return { date, value: getLocalDate(date) };
+  });
 
   async function loadRoutines() {
-    setCurrentDate(new Date());
+    const date = new Date();
+    setCurrentDate(date);
+    setSelectedDate(getLocalDate(date));
     let { data, error } = await supabase!
       .from('routines')
       .select(`
@@ -84,11 +94,11 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       ...routine,
       habits: routine.habits.map((habit) => {
         if (habit.id !== habitId) return habit;
-        const completions = habit.habit_completions.filter((completion) => completion.completed_on !== today);
+        const completions = habit.habit_completions.filter((completion) => completion.completed_on !== selectedDate);
         return {
           ...habit,
           habit_completions: isComplete
-            ? [...completions, { id: `optimistic-${habitId}-${today}`, completed_on: today }]
+            ? [...completions, { id: `optimistic-${habitId}-${selectedDate}`, completed_on: selectedDate }]
             : completions,
         };
       }),
@@ -98,15 +108,15 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
   async function saveHabitCompletion(habitId: string, isComplete: boolean) {
     if (isComplete) {
       return supabase!.from('habit_completions').upsert({
-        completed_on: today, habit_id: habitId, user_id: userId,
+        completed_on: selectedDate, habit_id: habitId, user_id: userId,
       }, { onConflict: 'habit_id,user_id,completed_on', ignoreDuplicates: true });
     }
     return supabase!.from('habit_completions').delete()
-      .eq('habit_id', habitId).eq('user_id', userId).eq('completed_on', today);
+      .eq('habit_id', habitId).eq('user_id', userId).eq('completed_on', selectedDate);
   }
 
   async function updateHabit(habit: Habit, isComplete: boolean, showUndo: boolean) {
-    const previousComplete = Boolean(getCompletionForDate(habit, today));
+    const previousComplete = Boolean(getCompletionForDate(habit, selectedDate));
     if (previousComplete === isComplete || pendingHabitIds.has(habit.id)) return;
     setPendingHabitIds((current) => new Set(current).add(habit.id));
     setHabitCompletion(habit.id, isComplete);
@@ -134,7 +144,8 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
   }
 
   function toggleHabit(habit: Habit) {
-    updateHabit(habit, !getCompletionForDate(habit, today), true);
+    if (!viewingToday) return;
+    updateHabit(habit, !getCompletionForDate(habit, selectedDate), true);
   }
 
   function undoHabitCompletion() {
@@ -174,11 +185,11 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
   }
 
   // Only routines due today contribute habits or progress to this screen.
-  const scheduledRoutines = routines.filter((routine) => isRoutineScheduled(routine, currentDate));
+  const scheduledRoutines = routines.filter((routine) => isRoutineScheduled(routine, selectedDateValue));
   const habits = scheduledRoutines.flatMap((routine) => routine.habits);
 
   const completedCount = habits.filter((habit) =>
-    Boolean(getCompletionForDate(habit, today)),
+    Boolean(getCompletionForDate(habit, selectedDate)),
   ).length;
   const progressPercent = habits.length ? Math.round((completedCount / habits.length) * 100) : 0;
 
@@ -190,10 +201,10 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.header}>
           <View>
-            <Text style={styles.eyebrow}>TODAY, AT YOUR PACE</Text>
+            <Text style={styles.eyebrow}>{viewingToday ? 'TODAY, AT YOUR PACE' : 'A GENTLER LOOK BACK'}</Text>
             <Text style={styles.title}>Welcome, {firstName}!</Text>
             <Text style={styles.date}>
-              {currentDate.toLocaleDateString('en-IE', {
+              {selectedDateValue.toLocaleDateString('en-IE', {
                 day: 'numeric',
                 month: 'long',
                 weekday: 'long',
@@ -214,11 +225,44 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
           </View>
         </View>
 
+        <View style={styles.weekCard}>
+          <View style={styles.weekHeader}>
+            <Text style={styles.weekTitle}>Your week</Text>
+            <Text style={styles.weekHint}>{currentDate.toLocaleDateString('en-IE', { month: 'long' })}</Text>
+          </View>
+          <View style={styles.weekDays}>
+            {weekDates.map(({ date, value }) => {
+              const isSelected = selectedDate === value;
+              const isToday = today === value;
+              return (
+                <Pressable
+                  accessibilityLabel={`${date.toLocaleDateString('en-IE', { weekday: 'long' })} ${date.getDate()}${isToday ? ', today' : ''}`}
+                  accessibilityRole="tab"
+                  accessibilityState={{ selected: isSelected }}
+                  key={value}
+                  onPress={() => {
+                    setSelectedDate(value);
+                    setUndoAction(null);
+                  }}
+                  style={[styles.weekDay, isSelected && styles.weekDaySelected]}
+                >
+                  <Text style={[styles.weekDayName, isSelected && styles.weekDayNameSelected]}>
+                    {date.toLocaleDateString('en-IE', { weekday: 'narrow' })}
+                  </Text>
+                  <Text style={[styles.weekDayNumber, isSelected && styles.weekDayNumberSelected]}>{date.getDate()}</Text>
+                  {isToday && <View style={[styles.todayDot, isSelected && styles.todayDotSelected]} />}
+                </Pressable>
+              );
+            })}
+          </View>
+          {!viewingToday && <Text style={styles.historyHint}>Check-ins are available for today.</Text>}
+        </View>
+
         <View style={styles.summaryCard}>
           <View style={styles.summaryTop}>
             <View style={styles.summaryIcon}><Sprout color={colors.green} size={21} /></View>
             <View style={styles.summaryText}>
-              <Text style={styles.summaryTitle}>Today’s rhythm</Text>
+              <Text style={styles.summaryTitle}>{viewingToday ? 'Today’s rhythm' : 'A day in your rhythm'}</Text>
               <Text style={styles.summaryDescription}>
                 {habits.length === 0
                   ? routines.length === 0
@@ -243,7 +287,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
         </View>
 
         <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Today's routines</Text>
+          <Text style={styles.sectionTitle}>{viewingToday ? 'Today’s routines' : 'Routines for this day'}</Text>
           <Text style={styles.sectionCount}>{completedCount} of {habits.length}</Text>
         </View>
 
@@ -276,15 +320,15 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
                   <Text accessibilityRole="header" style={styles.routineHeading}>{routine.name}</Text>
                 </View>
                 <Text style={styles.routineProgress}>
-                  {routine.habits.filter((habit) => getCompletionForDate(habit, today)).length} / {routine.habits.length} done
+                  {routine.habits.filter((habit) => getCompletionForDate(habit, selectedDate)).length} / {routine.habits.length} done
                 </Text>
               </View>
               <View style={styles.routineHabits}>
                 {routine.habits.map((habit) => {
-                  const isComplete = Boolean(getCompletionForDate(habit, today));
+                  const isComplete = Boolean(getCompletionForDate(habit, selectedDate));
                   const HabitIcon = getHabitIcon(habit.icon).Icon;
 
-                  if (habit.tracking_method === 'steps' && habit.tracking_target) {
+                  if (habit.tracking_method === 'steps' && habit.tracking_target && viewingToday) {
                     return (
                       <View key={habit.id} style={styles.habitCard}>
                         <View style={styles.habitIcon}>
@@ -316,7 +360,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
                       accessibilityLabel={habit.title}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: isComplete }}
-                      disabled={pendingHabitIds.has(habit.id)}
+                      disabled={!viewingToday || pendingHabitIds.has(habit.id)}
                       hitSlop={8}
                       onPress={() => toggleHabit(habit)}
                       style={styles.habitCard}

@@ -143,3 +143,15 @@ test('shows step tracking within its routine', async () => {
   expect(routine.getByText('Walk')).toBeOnTheScreen();
   expect(routine.getByText('Step target: 5000')).toBeOnTheScreen();
 });
+
+test('lets you look back across the current week without changing past check-ins', async () => {
+  const user = userEvent.setup();
+  await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
+
+  await user.press(screen.getByRole('tab', { name: 'Tuesday 10' }));
+
+  expect(screen.getByText('Routines for this day')).toBeOnTheScreen();
+  expect(screen.getByText('Tuesday exercise')).toBeOnTheScreen();
+  expect(screen.getByRole('checkbox', { name: 'Tuesday exercise' })).toBeDisabled();
+  expect(screen.getByText('0%')).toBeOnTheScreen();
+});
