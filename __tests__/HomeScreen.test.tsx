@@ -70,8 +70,9 @@ test('shows daily and selected weekly habits and counts only those habits', asyn
   expect(screen.queryByText('Tuesday exercise')).toBeNull();
   expect(screen.getByText('50%')).toBeOnTheScreen();
   expect(within(screen.getByTestId('routine-daily')).getByRole('checkbox', { name: 'Daily reading' })).toBeOnTheScreen();
-  expect(within(screen.getByTestId('routine-daily')).getByText('1 / 1 done')).toBeOnTheScreen();
-  expect(within(screen.getByTestId('routine-monday')).getByText('0 / 1 done')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('routine-daily')).getByText('1/1')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('routine-monday')).getByText('0/1')).toBeOnTheScreen();
+  expect(within(screen.getByTestId('routine-monday')).getByText('MON')).toBeOnTheScreen();
   expect(within(screen.getByTestId('routine-monday')).getByRole('checkbox', { name: 'Monday revision' })).toBeOnTheScreen();
   expect(screen.queryByTestId('routine-tuesday')).toBeNull();
   expect(routineFilters).toHaveBeenNthCalledWith(1, 'user_id', 'user-1');

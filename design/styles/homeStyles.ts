@@ -133,9 +133,11 @@ export const styles = StyleSheet.create({
   },
   routineIcon: { alignItems: 'center', backgroundColor: colors.lavender, borderCurve: 'continuous', borderRadius: 13, height: 40, justifyContent: 'center', width: 40 },
   routineHeaderText: { flex: 1 },
-  routineLabel: { color: colors.primary, fontSize: 11, fontWeight: '800', letterSpacing: 0.8, marginBottom: 4 },
+  routineLabel: { color: colors.green, fontSize: 9, fontWeight: '800', letterSpacing: 0.9, marginBottom: 4 },
   routineHeading: { color: colors.text, fontSize: 17, fontWeight: '800' },
-  routineProgress: { color: colors.primary, fontSize: 12, fontVariant: ['tabular-nums'], fontWeight: '700' },
+  routineProgress: { backgroundColor: colors.greenSoft, borderRadius: 9, color: colors.green, fontSize: 11, fontVariant: ['tabular-nums'], fontWeight: '800', overflow: 'hidden', paddingHorizontal: 9, paddingVertical: 6 },
+  routineProgressTrack: { backgroundColor: colors.background, borderRadius: 99, height: 5, marginBottom: 12, overflow: 'hidden' },
+  routineProgressFill: { backgroundColor: colors.green, borderRadius: 99, height: '100%' },
   routineHabits: { gap: 8 },
   habitCard: {
     alignItems: 'center',
