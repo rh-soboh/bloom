@@ -79,6 +79,14 @@ test('shows daily and selected weekly habits and counts only those habits', asyn
   expect(archivedFilter).toHaveBeenCalledWith('is_archived', false);
 });
 
+test('keeps a longer greeting within its own full-width heading area', async () => {
+  await render(<HomeScreen fullName="AlexandriaAlexandria Longname" onCreateRoutine={jest.fn()} userId="user-1" />);
+
+  expect(screen.getByText('Welcome, AlexandriaAlexandria!')).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Create routine' })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Log out' })).toBeOnTheScreen();
+});
+
 test('distinguishes no routines from routines not scheduled today', async () => {
   order.mockResolvedValue({ data: [routines[2]], error: null });
   await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);

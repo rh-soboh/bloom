@@ -200,29 +200,39 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       <SoftBackdrop />
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.header}>
-          <View>
+          <View style={styles.headerTop}>
             <Text style={styles.eyebrow}>{viewingToday ? 'TODAY, AT YOUR PACE' : 'A GENTLER LOOK BACK'}</Text>
-            <Text style={styles.title}>Welcome, {firstName}!</Text>
-            <Text style={styles.date}>
-              {selectedDateValue.toLocaleDateString('en-IE', {
-                day: 'numeric',
-                month: 'long',
-                weekday: 'long',
-              })}
-            </Text>
+            <View style={styles.headerActions}>
+              <Pressable accessibilityLabel="Create routine" accessibilityRole="button" hitSlop={8} onPress={onCreateRoutine} style={styles.addIcon}>
+                <Plus color={colors.white} size={22} />
+              </Pressable>
+              <Pressable
+                accessibilityLabel="Log out"
+                accessibilityRole="button"
+                onPress={() => supabase!.auth.signOut()}
+                style={styles.logoutIcon}
+              >
+                <LogOut color={colors.muted} size={20} />
+              </Pressable>
+            </View>
           </View>
-          <View style={styles.headerActions}>
-            <Pressable accessibilityLabel="Create routine" hitSlop={8} onPress={onCreateRoutine} style={styles.addIcon}>
-              <Plus color={colors.white} size={22} />
-            </Pressable>
-            <Pressable
-              accessibilityLabel="Log out"
-              onPress={() => supabase!.auth.signOut()}
-              style={styles.logoutIcon}
-            >
-              <LogOut color={colors.muted} size={20} />
-            </Pressable>
-          </View>
+          <Text
+            ellipsizeMode="tail"
+            numberOfLines={2}
+            style={[
+              styles.title,
+              firstName.length > 15 ? styles.titleLongName : firstName.length > 10 && styles.titleMediumName,
+            ]}
+          >
+            Welcome, {firstName}!
+          </Text>
+          <Text style={styles.date}>
+            {selectedDateValue.toLocaleDateString('en-IE', {
+              day: 'numeric',
+              month: 'long',
+              weekday: 'long',
+            })}
+          </Text>
         </View>
 
         <View style={styles.weekCard}>
