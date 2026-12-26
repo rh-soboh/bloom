@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Check, Layers } from 'lucide-react-native';
 import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/progressStyles';
@@ -66,6 +67,11 @@ export function ProgressScreen({ userId }: Props) {
     return groups;
   }, {});
   const dates = Object.keys(groupedEntries).sort((first, second) => second.localeCompare(first));
+  const groupedByRoutine = (date: string) => groupedEntries[date].reduce<Record<string, CompletionEntry[]>>((groups, entry) => {
+    const routineName = entry.habits.routines.name;
+    groups[routineName] = [...(groups[routineName] ?? []), entry];
+    return groups;
+  }, {});
 
   return (
     <SafeAreaView style={styles.safeArea}>
@@ -102,14 +108,25 @@ export function ProgressScreen({ userId }: Props) {
             <View key={date} style={styles.dayGroup}>
               <View style={styles.dayHeader}>
                 <Text style={styles.dayTitle}>{formatCompletionDate(date)}</Text>
-                <Text style={styles.dayCount}>{groupedEntries[date].length}</Text>
+                <View style={styles.dayCountPill}>
+                  <Text style={styles.dayCount}>{groupedEntries[date].length}</Text>
+                  <Text style={styles.dayCountLabel}>done</Text>
+                </View>
               </View>
-              {groupedEntries[date].map((entry) => (
-                <View key={entry.id} style={styles.entryCard}>
-                  <View style={styles.checkMark}><Text style={styles.checkText}>✓</Text></View>
-                  <View style={styles.entryDetails}>
-                    <Text style={styles.habitTitle}>{entry.habits.title}</Text>
-                    <Text style={styles.routineName}>{entry.habits.routines.name}</Text>
+              {Object.entries(groupedByRoutine(date)).map(([routineName, routineEntries]) => (
+                <View key={`${date}-${routineName}`} style={styles.routineCard}>
+                  <View style={styles.routineHeader}>
+                    <View style={styles.routineIcon}><Layers color={colors.primary} size={17} /></View>
+                    <Text style={styles.routineTitle}>{routineName}</Text>
+                    <Text style={styles.routineCount}>{routineEntries.length} {routineEntries.length === 1 ? 'habit' : 'habits'}</Text>
+                  </View>
+                  <View style={styles.habitsList}>
+                    {routineEntries.map((entry, index) => (
+                      <View key={entry.id} style={[styles.habitRow, index > 0 && styles.habitRowDivider]}>
+                        <View style={styles.checkMark}><Check color={colors.green} size={15} strokeWidth={3} /></View>
+                        <Text style={styles.habitTitle}>{entry.habits.title}</Text>
+                      </View>
+                    ))}
                   </View>
                 </View>
               ))}
