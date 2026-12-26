@@ -232,7 +232,8 @@ function getNativeJourneyCardStyle(
 
   const stickyTop = 24;
   const startsAt = cardLayout.y - stickyTop;
-  const endsAt = lastCardLayout.y + lastCardLayout.height - stickyTop;
+  // Release the deck when the final card first reaches the top edge.
+  const endsAt = lastCardLayout.y - stickyTop;
   if (endsAt <= startsAt) return undefined;
 
   return {
