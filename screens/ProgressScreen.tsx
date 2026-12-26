@@ -7,6 +7,7 @@ import { colors } from '../design/theme';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { getLocalDate } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
+import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
 import { supabase } from '../lib/supabase';
 
 type CompletionEntry = {
@@ -42,13 +43,25 @@ export function ProgressScreen({ userId }: Props) {
     const date = new Date();
     setCurrentDate(date);
     const { firstDay, firstDayNextMonth } = getMonthRange(date);
-    const { data, error } = await supabase!
+    let { data, error } = await supabase!
       .from('habit_completions')
       .select('id, completed_on, habits!inner(title, routines!inner(id, name, icon))')
       .eq('user_id', userId)
       .gte('completed_on', firstDay)
       .lt('completed_on', firstDayNextMonth)
       .order('completed_on', { ascending: false });
+
+    if (error && isRoutineIconColumnMissing(error)) {
+      const fallback = await supabase!
+        .from('habit_completions')
+        .select('id, completed_on, habits!inner(title, routines!inner(id, name))')
+        .eq('user_id', userId)
+        .gte('completed_on', firstDay)
+        .lt('completed_on', firstDayNextMonth)
+        .order('completed_on', { ascending: false });
+      data = fallback.data as unknown as typeof data;
+      error = fallback.error;
+    }
 
     setErrorMessage(error ? error.message : '');
     if (!error) setEntries((data ?? []) as unknown as CompletionEntry[]);

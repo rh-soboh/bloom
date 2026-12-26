@@ -20,6 +20,7 @@ import { supabase } from '../lib/supabase';
 import { SuggestedHabitPicker } from '../components/SuggestedHabitPicker';
 import { HabitIconPicker } from '../components/HabitIconPicker';
 import { getHabitIcon } from '../lib/habitIcons';
+import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
 import type { DefaultHabit, SuggestedHabit } from '../lib/suggestedHabits';
 import type { Routine, TrackingMethod, TrackingUnit } from '../types';
 
@@ -205,16 +206,29 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
       selected_days: scheduleType === 'weekly' ? selectedDays : [],
       scheduled_time: cleanTime || null,
     };
+    let routineIconUnavailable = false;
 
     // Editing keeps the same routine ID and changes its schedule details.
     if (routine) {
-      const { error } = await supabase!
+      let { error } = await supabase!
         .from('routines')
         .update(routineDetails)
         .eq('id', routine.id)
         .eq('user_id', userId)
         .select('id')
         .single();
+
+      if (error && isRoutineIconColumnMissing(error)) {
+        const { icon: _icon, ...legacyDetails } = routineDetails;
+        ({ error } = await supabase!
+          .from('routines')
+          .update(legacyDetails)
+          .eq('id', routine.id)
+          .eq('user_id', userId)
+          .select('id')
+          .single());
+        routineIconUnavailable = true;
+      }
 
       if (error) {
         setIsSaving(false);
@@ -224,12 +238,15 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
       const habitsSaved = await updateExistingHabits();
       setIsSaving(false);
-      if (habitsSaved) onSaved();
+      if (habitsSaved) {
+        if (routineIconUnavailable) Alert.alert('Routine saved', 'Run the routine icons migration in Supabase to save this icon.');
+        onSaved();
+      }
       return;
     }
 
     // Create the parent routine and return its generated ID.
-    const { data: newRoutine, error: routineError } = await supabase!
+    let { data: newRoutine, error: routineError } = await supabase!
       .from('routines')
       .insert({
         ...routineDetails,
@@ -238,9 +255,19 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
       .select('id')
       .single();
 
-    if (routineError) {
+    if (routineError && isRoutineIconColumnMissing(routineError)) {
+      const { icon: _icon, ...legacyDetails } = routineDetails;
+      ({ data: newRoutine, error: routineError } = await supabase!
+        .from('routines')
+        .insert({ ...legacyDetails, user_id: userId })
+        .select('id')
+        .single());
+      routineIconUnavailable = true;
+    }
+
+    if (routineError || !newRoutine) {
       setIsSaving(false);
-      Alert.alert('Could not save routine', routineSaveError(routineError));
+      Alert.alert('Could not save routine', routineError ? routineSaveError(routineError) : 'The routine could not be created. Please try again.');
       return;
     }
 
@@ -266,6 +293,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     }
 
     setIsSaving(false);
+    if (routineIconUnavailable) Alert.alert('Routine saved', 'Run the routine icons migration in Supabase to save this icon.');
     onSaved();
   }
 

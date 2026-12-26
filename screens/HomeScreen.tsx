@@ -17,6 +17,7 @@ import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { UndoToast } from '../components/UndoToast';
 import { getLocalDate, isRoutineScheduled } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
+import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
 import { supabase } from '../lib/supabase';
 import { Habit, Routine } from '../types';
 
@@ -40,7 +41,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
 
   async function loadRoutines() {
     setCurrentDate(new Date());
-    const { data, error } = await supabase!
+    let { data, error } = await supabase!
       .from('routines')
       .select(`
         id, name, icon, schedule_type, selected_days, scheduled_time, is_archived,
@@ -49,6 +50,20 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       .eq('user_id', userId)
       .eq('is_archived', false)
       .order('created_at', { ascending: true });
+
+    if (error && isRoutineIconColumnMissing(error)) {
+      const fallback = await supabase!
+        .from('routines')
+        .select(`
+          id, name, schedule_type, selected_days, scheduled_time, is_archived,
+          habits(*, habit_completions(id, completed_on))
+        `)
+        .eq('user_id', userId)
+        .eq('is_archived', false)
+        .order('created_at', { ascending: true });
+      data = fallback.data as unknown as typeof data;
+      error = fallback.error;
+    }
 
     if (error) Alert.alert('Could not load routines', error.message);
     else setRoutines((data ?? []) as Routine[]);
