@@ -128,9 +128,8 @@ test('confirms archiving and lets the user find the routine to restore', async (
   const actions = (Alert.alert as jest.Mock).mock.calls[0][2];
   await act(async () => actions[1].onPress());
   expect(screen.queryByText('Study')).toBeNull();
-  await user.press(screen.getByRole('button', { name: 'Show archived routines' }));
+  await user.press(screen.getByRole('tab', { name: /Archived/ }));
   expect(screen.getByText('Study')).toBeOnTheScreen();
-  expect(screen.getByText('Archived')).toBeOnTheScreen();
 });
 
 test('restores an archived routine to the active list', async () => {
@@ -138,13 +137,12 @@ test('restores an archived routine to the active list', async () => {
   order.mockResolvedValueOnce({ data: routines, error: null });
   const user = userEvent.setup();
   await render(<RoutinesScreen onCreateRoutine={jest.fn()} onEditRoutine={jest.fn()} userId="user-1" />);
-  await user.press(screen.getByRole('button', { name: 'Show archived routines' }));
+  await user.press(screen.getByRole('tab', { name: /Archived/ }));
   await user.press(screen.getByRole('button', { name: 'Restore Study' }));
 
   expect(screen.getByText('No archived routines')).toBeOnTheScreen();
-  await user.press(screen.getByRole('button', { name: 'Show active routines' }));
+  await user.press(screen.getByRole('tab', { name: /Active/ }));
   expect(screen.getByText('Study')).toBeOnTheScreen();
-  expect(screen.queryByText('Archived')).toBeNull();
 });
 
 test('asks for confirmation before permanently deleting a routine and its history', async () => {

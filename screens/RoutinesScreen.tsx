@@ -5,6 +5,7 @@ import { Alert, AppState, Image, Pressable, SafeAreaView, ScrollView, Text, View
 import { styles } from '../design/styles/routinesStyles';
 import { colors } from '../design/theme';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
+import { SoftBackdrop } from '../components/SoftBackdrop';
 import { getLocalDate, getScheduleLabel, isRoutineScheduled } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
 import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
@@ -112,6 +113,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SoftBackdrop />
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.header}>
           <View style={styles.heading}>
@@ -150,23 +152,33 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
               <View style={styles.overviewDivider} />
               <View style={styles.overviewMetric}>
                 <Text style={styles.overviewNumber}>{archivedCount}</Text>
-                <Text style={styles.overviewLabel}>resting</Text>
+                <Text style={styles.overviewLabel}>archived</Text>
               </View>
             </View>
           </View>
         )}
 
         {!isLoading && !errorMessage && routines.length > 0 && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel={showArchived ? 'Show active routines' : 'Show archived routines'}
-            onPress={() => setShowArchived(!showArchived)}
-            style={styles.archiveToggle}
-          >
-            <Text style={styles.archiveToggleText}>
-              {showArchived ? 'Show active routines' : `Show archived (${archivedCount})`}
-            </Text>
-          </Pressable>
+          <View style={styles.archiveTabs}>
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: !showArchived }}
+              onPress={() => setShowArchived(false)}
+              style={[styles.archiveTab, !showArchived && styles.archiveTabSelected]}
+            >
+              <Text style={[styles.archiveTabText, !showArchived && styles.archiveTabTextSelected]}>Active</Text>
+              <Text style={[styles.archiveTabCount, !showArchived && styles.archiveTabTextSelected]}>{routines.length - archivedCount}</Text>
+            </Pressable>
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityState={{ selected: showArchived }}
+              onPress={() => setShowArchived(true)}
+              style={[styles.archiveTab, showArchived && styles.archiveTabSelected]}
+            >
+              <Text style={[styles.archiveTabText, showArchived && styles.archiveTabTextSelected]}>Archived</Text>
+              <Text style={[styles.archiveTabCount, showArchived && styles.archiveTabTextSelected]}>{archivedCount}</Text>
+            </Pressable>
+          </View>
         )}
 
         {isLoading ? (
