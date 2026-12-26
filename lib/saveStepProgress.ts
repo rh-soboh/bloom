@@ -19,6 +19,17 @@ export async function saveStepMeasurement({
   return { error };
 }
 
+export async function getSavedStepMeasurement({ habitId, userId, date }: StepHabitDate) {
+  const { data, error } = await supabase!.from('habit_measurements')
+    .select('value')
+    .eq('habit_id', habitId)
+    .eq('user_id', userId)
+    .eq('measured_on', date)
+    .maybeSingle();
+
+  return { steps: Number(data?.value ?? 0), error };
+}
+
 export async function completeStepHabit({ habitId, userId, date }: StepHabitDate) {
   const { error } = await supabase!.from('habit_completions').upsert({
     habit_id: habitId,

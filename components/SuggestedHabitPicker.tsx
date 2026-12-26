@@ -32,7 +32,7 @@ export function SuggestedHabitPicker({ disabled = false, onSelect }: Props) {
 
       <View style={styles.section}>
         <Text style={styles.title}>Device-tracked</Text>
-        <Text style={styles.note}>Step count is available on iPhone while Bloom is open. Health sync is not connected.</Text>
+        <Text style={styles.note}>iPhone can provide today’s count. Android counts while Bloom is open. Health sync is not connected.</Text>
         {suggestedHabits.filter((habit) => habit.method === 'steps').map((habit) => (
           <View key={habit.id} style={styles.card}>
             <View style={styles.details}>

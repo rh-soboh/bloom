@@ -4,7 +4,7 @@ import { Pedometer } from 'expo-sensors';
 
 import { styles } from '../design/styles/homeStyles';
 import { addSessionSteps, getProgressPercent, getStartOfLocalDay } from '../lib/stepProgress';
-import { completeStepHabit, saveStepMeasurement } from '../lib/saveStepProgress';
+import { completeStepHabit, getSavedStepMeasurement, saveStepMeasurement } from '../lib/saveStepProgress';
 
 type Props = {
   completed: boolean;
@@ -15,7 +15,7 @@ type Props = {
   userId: string;
 };
 
-type TrackerStatus = 'checking' | 'needs-permission' | 'ready' | 'unavailable' | 'unsupported' | 'error';
+type TrackerStatus = 'checking' | 'needs-permission' | 'ready' | 'unavailable' | 'error';
 
 export function StepHabitTracker({ completed, habitId, onCompleted, target, today, userId }: Props) {
   const [steps, setSteps] = useState<number | null>(null);
@@ -23,6 +23,7 @@ export function StepHabitTracker({ completed, habitId, onCompleted, target, toda
   const [retry, setRetry] = useState(0);
   const [saveError, setSaveError] = useState(false);
   const lastSavedSteps = useRef<number | null>(null);
+  const lastObservedSteps = useRef(0);
   const completionSaved = useRef(completed);
   const onCompletedRef = useRef(onCompleted);
   onCompletedRef.current = onCompleted;
@@ -36,6 +37,7 @@ export function StepHabitTracker({ completed, habitId, onCompleted, target, toda
     async function recordSteps(value: number) {
       if (!isMounted) return;
       setSteps(value);
+      lastObservedSteps.current = value;
 
       const needsMeasurement = lastSavedSteps.current === null
         || Math.abs(value - lastSavedSteps.current) >= 100
@@ -83,11 +85,6 @@ export function StepHabitTracker({ completed, habitId, onCompleted, target, toda
       subscription?.remove();
       lastSavedSteps.current = null;
 
-      if (Platform.OS !== 'ios') {
-        setStatus('unsupported');
-        return;
-      }
-
       try {
         const permission = await Pedometer.getPermissionsAsync();
         if (!isMounted) return;
@@ -103,14 +100,22 @@ export function StepHabitTracker({ completed, habitId, onCompleted, target, toda
           return;
         }
 
-        const now = new Date();
-        const result = await Pedometer.getStepCountAsync(getStartOfLocalDay(now), now);
+        let startingSteps = 0;
+        if (Platform.OS === 'ios') {
+          const now = new Date();
+          const result = await Pedometer.getStepCountAsync(getStartOfLocalDay(now), now);
+          startingSteps = result.steps;
+        } else {
+          const saved = await getSavedStepMeasurement({ habitId, userId, date: today });
+          if (saved.error) throw saved.error;
+          startingSteps = Math.max(saved.steps, lastObservedSteps.current);
+        }
         if (!isMounted) return;
 
-        await recordSteps(result.steps);
+        await recordSteps(startingSteps);
         setStatus('ready');
         subscription = Pedometer.watchStepCount((update) => {
-          void recordSteps(addSessionSteps(result.steps, update.steps));
+          void recordSteps(addSessionSteps(startingSteps, update.steps));
         });
       } catch {
         if (isMounted) setStatus('error');
@@ -120,6 +125,9 @@ export function StepHabitTracker({ completed, habitId, onCompleted, target, toda
     void readTodaySteps();
     const appStateSubscription = AppState.addEventListener('change', (state) => {
       if (state === 'active') void readTodaySteps();
+      else if (Platform.OS === 'android' && lastObservedSteps.current > 0) {
+        void saveStepMeasurement({ habitId, userId, date: today, steps: lastObservedSteps.current });
+      }
     });
 
     return () => {
@@ -145,10 +153,6 @@ export function StepHabitTracker({ completed, habitId, onCompleted, target, toda
         <Text style={styles.stepActionText}>Allow step access</Text>
       </Pressable>
     );
-  }
-
-  if (status === 'unsupported') {
-    return <Text style={styles.stepMessage}>Automatic step history is currently supported on iPhone.</Text>;
   }
 
   if (status === 'unavailable' || status === 'error') {
