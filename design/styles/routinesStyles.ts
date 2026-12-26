@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
   archiveToggle: { alignSelf: 'flex-end', marginBottom: 16, marginTop: -12, paddingVertical: 8 },
   archiveToggleText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
   addButton: {
-    alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 14,
+    alignItems: 'center', backgroundColor: colors.accent, borderRadius: 16,
     height: 40, justifyContent: 'center', width: 40,
   },
   createButton: {
@@ -24,13 +24,14 @@ export const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 15, fontWeight: '600' },
   detail: { color: colors.muted, fontSize: 11 },
   card: {
-    backgroundColor: colors.white, borderRadius: 20, gap: 10, padding: 14,
-    shadowColor: '#252050', shadowOffset: { width: 0, height: 3 }, shadowOpacity: 0.03, shadowRadius: 12,
+    backgroundColor: colors.white, borderColor: colors.border, borderRadius: 26, borderWidth: 1,
+    gap: 14, padding: 18,
+    shadowColor: '#252050', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.045, shadowRadius: 16,
   },
   cardHeader: { alignItems: 'center', flexDirection: 'row', gap: 10 },
   routineIcon: {
-    alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 12,
-    height: 36, justifyContent: 'center', width: 36,
+    alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 16,
+    height: 44, justifyContent: 'center', width: 44,
   },
   routineDetails: { flex: 1, gap: 4 },
   editButton: { alignItems: 'center', height: 36, justifyContent: 'center', width: 24 },
@@ -45,7 +46,7 @@ export const styles = StyleSheet.create({
   emptyTitle: { color: colors.text, fontSize: 25, fontWeight: '700', textAlign: 'center' },
   emptyText: { color: colors.muted, fontSize: 14, lineHeight: 20, textAlign: 'center' },
   suggestion: {
-    alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 20,
+    alignItems: 'center', backgroundColor: colors.greenSoft, borderColor: '#D7E3D8', borderRadius: 24, borderWidth: 1,
     flexDirection: 'row', gap: 12, marginTop: 22, padding: 16,
   },
   suggestionText: { color: '#6453AC', flex: 1, fontSize: 13, lineHeight: 18 },

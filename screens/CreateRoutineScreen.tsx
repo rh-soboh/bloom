@@ -286,72 +286,74 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
             <View style={styles.headerSpacer} />
           </View>
 
-          <View>
-            <Text style={styles.label}>Routine name</Text>
-            <TextInput
-              accessibilityLabel="Routine name"
-              autoFocus
-              editable={!isSaving}
-              maxLength={80}
-              onChangeText={setRoutineName}
-              placeholder="For example: Morning Routine"
-              placeholderTextColor={colors.placeholder}
-              style={styles.input}
-              value={routineName}
-            />
-          </View>
-
-          <View>
-            <Text style={styles.label}>Repeat</Text>
-            <View style={styles.scheduleOptions}>
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ checked: scheduleType === 'daily' }}
-                disabled={isSaving}
-                onPress={() => setScheduleType('daily')}
-                style={[styles.scheduleOption, scheduleType === 'daily' && styles.selectedScheduleOption]}
-              >
-                <Text style={[styles.scheduleText, scheduleType === 'daily' && styles.selectedScheduleText]}>
-                  Daily
-                </Text>
-              </Pressable>
-              <Pressable
-                accessibilityRole="radio"
-                accessibilityState={{ checked: scheduleType === 'weekly' }}
-                disabled={isSaving}
-                onPress={() => setScheduleType('weekly')}
-                style={[styles.scheduleOption, scheduleType === 'weekly' && styles.selectedScheduleOption]}
-              >
-                <Text style={[styles.scheduleText, scheduleType === 'weekly' && styles.selectedScheduleText]}>
-                  Weekly
-                </Text>
-              </Pressable>
+          <View style={styles.formCard}>
+            <View>
+              <Text style={styles.label}>Routine name</Text>
+              <TextInput
+                accessibilityLabel="Routine name"
+                autoFocus
+                editable={!isSaving}
+                maxLength={80}
+                onChangeText={setRoutineName}
+                placeholder="For example: Morning Routine"
+                placeholderTextColor={colors.placeholder}
+                style={styles.input}
+                value={routineName}
+              />
             </View>
-            {scheduleType === 'weekly' && (
-              <View style={styles.weekdays}>
-                {weekdays.map((day) => {
-                  const isSelected = selectedDays.includes(day.value);
-                  return (
-                    <Pressable
-                      key={day.value}
-                      accessibilityLabel={day.name}
-                      accessibilityRole="checkbox"
-                      accessibilityState={{ checked: isSelected }}
-                      disabled={isSaving}
-                      onPress={() => toggleDay(day.value)}
-                      style={[styles.dayButton, isSelected && styles.selectedDayButton]}
-                    >
-                      <Text style={[styles.dayText, isSelected && styles.selectedDayText]}>
-                        {day.name[0]}
-                      </Text>
-                    </Pressable>
-                  );
-                })}
+
+            <View>
+              <Text style={styles.label}>Repeat</Text>
+              <View style={styles.scheduleOptions}>
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: scheduleType === 'daily' }}
+                  disabled={isSaving}
+                  onPress={() => setScheduleType('daily')}
+                  style={[styles.scheduleOption, scheduleType === 'daily' && styles.selectedScheduleOption]}
+                >
+                  <Text style={[styles.scheduleText, scheduleType === 'daily' && styles.selectedScheduleText]}>
+                    Daily
+                  </Text>
+                </Pressable>
+                <Pressable
+                  accessibilityRole="radio"
+                  accessibilityState={{ checked: scheduleType === 'weekly' }}
+                  disabled={isSaving}
+                  onPress={() => setScheduleType('weekly')}
+                  style={[styles.scheduleOption, scheduleType === 'weekly' && styles.selectedScheduleOption]}
+                >
+                  <Text style={[styles.scheduleText, scheduleType === 'weekly' && styles.selectedScheduleText]}>
+                    Weekly
+                  </Text>
+                </Pressable>
               </View>
-            )}
+              {scheduleType === 'weekly' && (
+                <View style={styles.weekdays}>
+                  {weekdays.map((day) => {
+                    const isSelected = selectedDays.includes(day.value);
+                    return (
+                      <Pressable
+                        key={day.value}
+                        accessibilityLabel={day.name}
+                        accessibilityRole="checkbox"
+                        accessibilityState={{ checked: isSelected }}
+                        disabled={isSaving}
+                        onPress={() => toggleDay(day.value)}
+                        style={[styles.dayButton, isSelected && styles.selectedDayButton]}
+                      >
+                        <Text style={[styles.dayText, isSelected && styles.selectedDayText]}>
+                          {day.name[0]}
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </View>
+              )}
+            </View>
           </View>
 
-          <View style={styles.habitsSection}>
+          <View style={[styles.habitsSection, styles.formCard]}>
             <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Habits</Text>
               <Text style={styles.habitCount}>{habitDrafts.length}</Text>

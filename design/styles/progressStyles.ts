@@ -8,8 +8,8 @@ export const styles = StyleSheet.create({
   title: { color: colors.text, fontSize: 28, fontWeight: '700' },
   subtitle: { color: colors.muted, fontSize: 13, marginBottom: 20, marginTop: 6 },
   summaryCard: {
-    alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 18,
-    flexDirection: 'row', gap: 14, marginBottom: 24, padding: 18,
+    alignItems: 'center', backgroundColor: colors.greenSoft, borderColor: '#D7E3D8', borderRadius: 26,
+    borderWidth: 1, flexDirection: 'row', gap: 14, marginBottom: 24, padding: 20,
   },
   summaryNumber: { color: colors.primary, fontSize: 32, fontWeight: '700' },
   summaryLabel: { color: colors.text, fontSize: 15, fontWeight: '600' },
@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
   dayCount: { color: colors.primary, fontSize: 12, fontWeight: '600' },
   entryCard: {
     alignItems: 'center', backgroundColor: colors.white, borderColor: colors.border,
-    borderRadius: 14, borderWidth: 1, flexDirection: 'row', gap: 12, padding: 13,
+    borderRadius: 20, borderWidth: 1, flexDirection: 'row', gap: 12, padding: 15,
   },
   checkMark: {
     alignItems: 'center', backgroundColor: colors.greenSoft, borderRadius: 10,
@@ -30,7 +30,7 @@ export const styles = StyleSheet.create({
   entryDetails: { flex: 1, gap: 3 },
   habitTitle: { color: colors.text, fontSize: 14, fontWeight: '600' },
   routineName: { color: colors.muted, fontSize: 11 },
-  emptyCard: { alignItems: 'center', backgroundColor: colors.white, borderRadius: 18, gap: 8, padding: 24 },
+  emptyCard: { alignItems: 'center', backgroundColor: colors.white, borderColor: colors.border, borderRadius: 26, borderWidth: 1, gap: 8, padding: 26 },
   emptyTitle: { color: colors.text, fontSize: 16, fontWeight: '600', textAlign: 'center' },
   emptyText: { color: colors.muted, fontSize: 13, lineHeight: 19, textAlign: 'center' },
   message: { alignItems: 'center', gap: 12, paddingVertical: 24 },

@@ -1,16 +1,16 @@
-// Shared colours for Bloom's warm, softly muted visual theme.
+// Original Bloom indigo palette with soft sage and coral accents.
 export const colors = {
-  background: '#FDFCF8',
-  border: '#E9E4DF',
-  green: '#586B5A',
+  background: '#F8FAFC',
+  border: '#E7EAF1',
+  green: '#168344',
   greenSoft: '#E8EFE8',
-  lavender: '#EFEDF4',
-  muted: '#78716C',
-  placeholder: '#A8A29E',
-  primary: '#292524',
+  lavender: '#EEEBFF',
+  muted: '#647086',
+  placeholder: '#9AA3B2',
+  primary: '#4F46E5',
   accent: '#FFB7B2',
   peachSoft: '#FFE4E1',
-  text: '#292524',
+  text: '#182035',
   white: '#FFFFFF',
 };
 
