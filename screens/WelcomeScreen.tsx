@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { ArrowDown, ArrowRight, Check, ChevronDown, Sprout } from 'lucide-react-native';
-import { Image, Platform, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Animated, Image, Platform, Pressable, SafeAreaView, ScrollView, Text, View, type NativeScrollEvent, type NativeSyntheticEvent } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { BloomLogo } from '../components/BloomLogo';
@@ -35,6 +35,16 @@ export function WelcomeScreen({ onCreateAccount, onLogin }: Props) {
   const [openQuestion, setOpenQuestion] = useState<number | null>(null);
   const [contentHeight, setContentHeight] = useState(1);
   const [viewportHeight, setViewportHeight] = useState(1);
+  const [journeyCardLayouts, setJourneyCardLayouts] = useState<{ y: number; height: number }[]>([]);
+  const scrollY = useRef(new Animated.Value(0)).current;
+
+  const handleScroll = useMemo(() => Animated.event(
+    [{ nativeEvent: { contentOffset: { y: scrollY } } }],
+    {
+      useNativeDriver: Platform.OS !== 'web',
+      listener: (event) => updateScrollProgress((event as NativeSyntheticEvent<NativeScrollEvent>).nativeEvent.contentOffset.y),
+    },
+  ), [scrollY, contentHeight, viewportHeight]);
 
   function updateScrollProgress(offset: number) {
     setScrollProgress(Math.max(0, Math.min(1, offset / Math.max(1, contentHeight - viewportHeight))));
@@ -42,14 +52,13 @@ export function WelcomeScreen({ onCreateAccount, onLogin }: Props) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <ScrollView
+      <Animated.ScrollView
         contentContainerStyle={styles.page}
         onContentSizeChange={(_width, height) => setContentHeight(height)}
         onLayout={(event) => setViewportHeight(event.nativeEvent.layout.height)}
-        onScroll={(event) => updateScrollProgress(event.nativeEvent.contentOffset.y)}
+        onScroll={handleScroll}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
-        stickyHeaderIndices={Platform.OS === 'web' ? [] : [5, 6, 7]}
       >
         <View style={styles.navWrap}>
           <View style={styles.nav}>
@@ -121,19 +130,30 @@ export function WelcomeScreen({ onCreateAccount, onLogin }: Props) {
         </View>
 
         {journeyCards.map((card, index) => (
-          <View
+          <Animated.View
             key={card.tag}
             testID={`journey-card-${index + 1}`}
+            onLayout={(event) => {
+              const { y, height } = event.nativeEvent.layout;
+              setJourneyCardLayouts((layouts) => {
+                if (layouts[index]?.y === y && layouts[index]?.height === height) return layouts;
+                const nextLayouts = [...layouts];
+                nextLayouts[index] = { y, height };
+                return nextLayouts;
+              });
+            }}
             style={[
               styles.journeyCard,
               { backgroundColor: card.color, zIndex: index + 1 },
-              Platform.OS === 'web' && [styles.webStickyCard, { top: 84 + index * 12 }],
+              Platform.OS === 'web'
+                ? [styles.webStickyCard, { top: 84 + index * 12 }]
+                : getNativeJourneyCardStyle(index, journeyCardLayouts, scrollY),
             ]}
           >
             <Text style={styles.journeyTag}>{card.tag}</Text>
             <Text style={styles.journeyTitle}>{card.title}</Text>
             <Text style={styles.journeyBody}>{card.body}</Text>
-          </View>
+          </Animated.View>
         ))}
 
         <View style={styles.section}>
@@ -196,7 +216,33 @@ export function WelcomeScreen({ onCreateAccount, onLogin }: Props) {
           </Pressable>
         </View>
         <Text style={styles.footer}>Bloom · Grow gently, one day at a time.</Text>
-      </ScrollView>
+      </Animated.ScrollView>
     </SafeAreaView>
   );
+}
+
+function getNativeJourneyCardStyle(
+  cardIndex: number,
+  layouts: { y: number; height: number }[],
+  scrollY: Animated.Value,
+) {
+  const cardLayout = layouts[cardIndex];
+  const lastCardLayout = layouts[journeyCards.length - 1];
+  if (!cardLayout || !lastCardLayout) return undefined;
+
+  const stickyTop = 24;
+  const startsAt = cardLayout.y - stickyTop;
+  const endsAt = lastCardLayout.y + lastCardLayout.height - stickyTop;
+  if (endsAt <= startsAt) return undefined;
+
+  return {
+    elevation: cardIndex + 1,
+    transform: [{
+      translateY: scrollY.interpolate({
+        inputRange: [startsAt, endsAt],
+        outputRange: [0, endsAt - startsAt],
+        extrapolate: 'clamp',
+      }),
+    }],
+  };
 }

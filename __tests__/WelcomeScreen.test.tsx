@@ -22,7 +22,7 @@ test('opens a landing-page FAQ answer when selected', async () => {
   expect(screen.getByText(/Bloom is made for starting small/)).toBeOnTheScreen();
 });
 
-test('renders all three journey cards for the native sticky stack', async () => {
+test('renders all three journey cards for the scroll-linked stack', async () => {
   await render(<WelcomeScreen onCreateAccount={jest.fn()} onLogin={jest.fn()} />);
 
   expect(screen.getByTestId('journey-card-1')).toBeOnTheScreen();
