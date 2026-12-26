@@ -1,4 +1,4 @@
-import { Modal, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Platform, Pressable, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
 
 import { colors } from '../design/theme';
 import { habitIcons } from '../lib/habitIcons';
@@ -12,14 +12,20 @@ type Props = {
 
 export function HabitIconPicker({ selected, visible, onClose, onSelect }: Props) {
   return (
-    <Modal animationType="slide" onRequestClose={onClose} visible={visible}>
+    <Modal
+      allowSwipeDismissal={Platform.OS === 'ios'}
+      animationType="slide"
+      onRequestClose={onClose}
+      presentationStyle={Platform.OS === 'ios' ? 'pageSheet' : 'fullScreen'}
+      visible={visible}
+    >
       <SafeAreaView style={styles.page}>
         <View style={styles.header}>
           <View style={styles.heading}>
             <Text accessibilityRole="header" style={styles.title}>Choose an icon</Text>
             <Text style={styles.subtitle}>Pick a symbol for your habit.</Text>
           </View>
-          <Pressable accessibilityRole="button" onPress={onClose} style={styles.close}>
+          <Pressable accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.close}>
             <Text style={styles.closeText}>Done</Text>
           </Pressable>
         </View>

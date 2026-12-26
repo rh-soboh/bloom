@@ -102,7 +102,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
             <Text style={styles.title}>My Routines</Text>
           </View>
           {!isEmpty && !showArchived && (
-            <Pressable accessibilityLabel="Create routine" accessibilityRole="button" onPress={onCreateRoutine} style={styles.addButton}>
+            <Pressable accessibilityLabel="Create routine" accessibilityRole="button" hitSlop={8} onPress={onCreateRoutine} style={styles.addButton}>
               <Plus color={colors.primary} size={22} />
             </Pressable>
           )}

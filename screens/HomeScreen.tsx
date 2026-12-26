@@ -183,7 +183,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
             </Text>
           </View>
           <View style={styles.headerActions}>
-            <Pressable accessibilityLabel="Create routine" onPress={onCreateRoutine} style={styles.addIcon}>
+            <Pressable accessibilityLabel="Create routine" hitSlop={8} onPress={onCreateRoutine} style={styles.addIcon}>
               <Plus color={colors.white} size={22} />
             </Pressable>
             <Pressable
@@ -283,6 +283,8 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
                       accessibilityLabel={habit.title}
                       accessibilityRole="checkbox"
                       accessibilityState={{ checked: isComplete }}
+                      disabled={pendingHabitIds.has(habit.id)}
+                      hitSlop={8}
                       onPress={() => toggleHabit(habit)}
                       style={styles.habitCard}
                     >
