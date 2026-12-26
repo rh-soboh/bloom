@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 import { Session } from '@supabase/supabase-js';
 
 import { BottomNavigation, type MainTab } from './components/BottomNavigation';
+import { CommandMenu } from './components/CommandMenu';
 import { styles } from './design/styles/appStyles';
 import { colors } from './design/theme';
 import { isSupabaseConfigured, supabase } from './lib/supabase';
@@ -24,6 +25,7 @@ export default function App() {
   const [currentScreen, setCurrentScreen] = useState<Screen>('welcome');
   const [returnScreen, setReturnScreen] = useState<MainTab>('today');
   const [editingRoutine, setEditingRoutine] = useState<Routine | null>(null);
+  const [isCommandMenuOpen, setIsCommandMenuOpen] = useState(false);
   const [isLoading, setIsLoading] = useState(true);
 
   // Restore the saved session, then listen for login and logout changes.
@@ -63,6 +65,32 @@ export default function App() {
     });
     return () => subscription.remove();
   }, [currentScreen, returnScreen, session]);
+
+  useEffect(() => {
+    if (Platform.OS !== 'web' || !session) return;
+    const handleShortcut = (event: KeyboardEvent) => {
+      const commandKey = event.metaKey || event.ctrlKey;
+      const activeTag = (document.activeElement as HTMLElement | null)?.tagName;
+      const isTyping = activeTag === 'INPUT' || activeTag === 'TEXTAREA';
+      if (commandKey && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        setIsCommandMenuOpen((open) => !open);
+      } else if (isCommandMenuOpen && event.key === 'Escape') {
+        setIsCommandMenuOpen(false);
+      } else if (isCommandMenuOpen && commandKey && !isTyping) {
+        const shortcuts: Record<string, MainTab | 'create'> = { '1': 'today', '2': 'routines', '3': 'progress', '4': 'create' };
+        const action = shortcuts[event.key];
+        if (action) {
+          event.preventDefault();
+          setIsCommandMenuOpen(false);
+          if (action === 'create') openCreateRoutine(currentScreen === 'routines' || currentScreen === 'progress' ? currentScreen : 'today');
+          else setCurrentScreen(action);
+        }
+      }
+    };
+    window.addEventListener('keydown', handleShortcut);
+    return () => window.removeEventListener('keydown', handleShortcut);
+  }, [currentScreen, isCommandMenuOpen, session]);
 
   if (!isSupabaseConfigured) {
     return (
@@ -154,10 +182,17 @@ export default function App() {
           )}
           <BottomNavigation
             activeTab={currentScreen === 'routines' || currentScreen === 'progress' ? currentScreen : 'today'}
+            onOpenCommands={() => setIsCommandMenuOpen(true)}
             onTabChange={setCurrentScreen}
           />
         </>
       )}
+      <CommandMenu
+        onClose={() => setIsCommandMenuOpen(false)}
+        onCreateRoutine={() => openCreateRoutine(currentScreen === 'routines' || currentScreen === 'progress' ? currentScreen : 'today')}
+        onNavigate={setCurrentScreen}
+        visible={Platform.OS === 'web' && isCommandMenuOpen}
+      />
       <StatusBar style="dark" />
     </View>
   );

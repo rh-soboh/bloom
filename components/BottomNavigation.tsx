@@ -1,5 +1,5 @@
-import { ChartColumnIncreasing, CircleCheck, Layers } from 'lucide-react-native';
-import { Pressable, SafeAreaView, Text, View } from 'react-native';
+import { ChartColumnIncreasing, CircleCheck, Command, Layers } from 'lucide-react-native';
+import { Platform, Pressable, SafeAreaView, StyleSheet, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/bottomNavigationStyles';
 import { colors } from '../design/theme';
@@ -9,11 +9,20 @@ export type MainTab = 'today' | 'routines' | 'progress';
 type Props = {
   activeTab: MainTab;
   onTabChange: (tab: MainTab) => void;
+  onOpenCommands?: () => void;
 };
 
-export function BottomNavigation({ activeTab, onTabChange }: Props) {
+export function BottomNavigation({ activeTab, onTabChange, onOpenCommands }: Props) {
   return (
     <SafeAreaView style={styles.safeArea}>
+      {Platform.OS === 'web' && onOpenCommands && (
+        <View style={commandStyles.webActions}>
+          <Pressable accessibilityLabel="Open command menu, Control or Command K" onPress={onOpenCommands} style={commandStyles.commandButton}>
+            <Command color={colors.muted} size={16} />
+            <Text style={commandStyles.commandHint}>⌘ / Ctrl K</Text>
+          </Pressable>
+        </View>
+      )}
       <View style={styles.tabs}>
         <Pressable
           accessibilityRole="tab"
@@ -52,3 +61,9 @@ export function BottomNavigation({ activeTab, onTabChange }: Props) {
     </SafeAreaView>
   );
 }
+
+const commandStyles = StyleSheet.create({
+  webActions: { alignItems: 'flex-end', paddingHorizontal: 10 },
+  commandButton: { alignItems: 'center', backgroundColor: colors.background, borderCurve: 'continuous', borderRadius: 12, flexDirection: 'row', gap: 7, justifyContent: 'center', marginBottom: 8, minHeight: 40, paddingHorizontal: 13 },
+  commandHint: { color: colors.muted, fontSize: 12, fontWeight: '700' },
+});
