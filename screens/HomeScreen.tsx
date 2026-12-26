@@ -234,9 +234,12 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
             {weekDates.map(({ date, value }) => {
               const isSelected = selectedDate === value;
               const isToday = today === value;
+              const dayRoutines = routines.filter((routine) => isRoutineScheduled(routine, date));
+              const dayHabits = dayRoutines.flatMap((routine) => routine.habits);
+              const dayCompleted = dayHabits.filter((habit) => Boolean(getCompletionForDate(habit, value))).length;
               return (
                 <Pressable
-                  accessibilityLabel={`${date.toLocaleDateString('en-IE', { weekday: 'long' })} ${date.getDate()}${isToday ? ', today' : ''}`}
+                  accessibilityLabel={`${date.toLocaleDateString('en-IE', { weekday: 'long' })} ${date.getDate()}${isToday ? ', today' : ''}, ${dayCompleted} of ${dayHabits.length} habits complete`}
                   accessibilityRole="tab"
                   accessibilityState={{ selected: isSelected }}
                   key={value}
@@ -251,6 +254,9 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
                   </Text>
                   <Text style={[styles.weekDayNumber, isSelected && styles.weekDayNumberSelected]}>{date.getDate()}</Text>
                   {isToday && <View style={[styles.todayDot, isSelected && styles.todayDotSelected]} />}
+                  <Text style={[styles.weekDayProgress, isSelected && styles.weekDayProgressSelected]}>
+                    {dayHabits.length ? `${dayCompleted}/${dayHabits.length}` : '—'}
+                  </Text>
                 </Pressable>
               );
             })}

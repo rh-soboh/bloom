@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
   weekTitle: { color: colors.text, fontSize: 13, fontWeight: '800' },
   weekHint: { color: colors.muted, fontSize: 11, fontWeight: '600' },
   weekDays: { flexDirection: 'row', justifyContent: 'space-between' },
-  weekDay: { alignItems: 'center', borderCurve: 'continuous', borderRadius: 14, gap: 6, justifyContent: 'center', minHeight: 65, paddingTop: 7, width: '13.5%' },
+  weekDay: { alignItems: 'center', borderCurve: 'continuous', borderRadius: 14, gap: 4, justifyContent: 'center', minHeight: 76, paddingTop: 7, width: '13.5%' },
   weekDaySelected: { backgroundColor: colors.primary },
   weekDayName: { color: colors.muted, fontSize: 10, fontWeight: '600' },
   weekDayNameSelected: { color: 'rgba(255,255,255,0.8)' },
@@ -52,6 +52,8 @@ export const styles = StyleSheet.create({
   weekDayNumberSelected: { color: colors.white },
   todayDot: { backgroundColor: colors.green, borderRadius: 2, height: 4, marginTop: -3, width: 4 },
   todayDotSelected: { backgroundColor: colors.white },
+  weekDayProgress: { color: colors.muted, fontSize: 8, fontVariant: ['tabular-nums'], fontWeight: '700', marginTop: 1 },
+  weekDayProgressSelected: { color: 'rgba(255,255,255,0.82)' },
   historyHint: { color: colors.muted, fontSize: 10, marginTop: 10, textAlign: 'center' },
   summaryCard: {
     backgroundColor: colors.greenSoft,

@@ -148,10 +148,18 @@ test('lets you look back across the current week without changing past check-ins
   const user = userEvent.setup();
   await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
 
-  await user.press(screen.getByRole('tab', { name: 'Tuesday 10' }));
+  await user.press(screen.getByRole('tab', { name: /Tuesday 10/ }));
 
   expect(screen.getByText('Routines for this day')).toBeOnTheScreen();
   expect(screen.getByText('Tuesday exercise')).toBeOnTheScreen();
   expect(screen.getByRole('checkbox', { name: 'Tuesday exercise' })).toBeDisabled();
   expect(screen.getByText('0%')).toBeOnTheScreen();
+});
+
+test('shows scheduled habit completion counts for each day in the week strip', async () => {
+  await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
+
+  expect(screen.getByRole('tab', { name: 'Monday 9, today, 1 of 2 habits complete' })).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Tuesday 10, 0 of 2 habits complete' })).toBeOnTheScreen();
+  expect(screen.getByRole('tab', { name: 'Sunday 8, 0 of 1 habits complete' })).toBeOnTheScreen();
 });
