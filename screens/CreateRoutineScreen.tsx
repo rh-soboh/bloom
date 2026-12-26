@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeft, ChevronRight, Clock3, Plus, Trash2 } from 'lucide-react-native';
+import { ArrowLeft, ChevronRight, Clock3, Plus, Sparkles, Trash2 } from 'lucide-react-native';
 import {
   ActivityIndicator,
   Alert,
@@ -18,6 +18,7 @@ import { colors } from '../design/theme';
 import { isValidTime, weekdays } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 import { SuggestedHabitPicker } from '../components/SuggestedHabitPicker';
+import { SoftBackdrop } from '../components/SoftBackdrop';
 import { HabitIconPicker } from '../components/HabitIconPicker';
 import { getHabitIcon } from '../lib/habitIcons';
 import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
@@ -299,6 +300,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SoftBackdrop />
       {iconPickerTarget !== null && (
         <HabitIconPicker
           visible
@@ -327,6 +329,15 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
             </Pressable>
             <Text style={styles.title}>{routine ? 'Edit Routine' : 'Create Routine'}</Text>
             <View style={styles.headerSpacer} />
+          </View>
+
+          <View style={styles.formIntro}>
+            <View style={styles.formIntroIcon}><Sparkles color={colors.green} size={19} /></View>
+            <View style={styles.formIntroCopy}>
+              <Text style={styles.formIntroEyebrow}>A LITTLE SPACE FOR YOU</Text>
+              <Text style={styles.formIntroTitle}>Build a rhythm that feels doable.</Text>
+              <Text style={styles.formIntroText}>Start with what matters today. You can always shape it later.</Text>
+            </View>
           </View>
 
           <View style={styles.formCard}>

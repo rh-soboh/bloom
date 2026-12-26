@@ -4,7 +4,7 @@ import { colors, spacing } from '../theme';
 
 export const styles = StyleSheet.create({
   safeArea: { backgroundColor: colors.background, flex: 1 },
-  page: { flexGrow: 1, gap: spacing.lg, padding: 20, paddingBottom: 36 },
+  page: { alignSelf: 'center', flexGrow: 1, gap: spacing.lg, maxWidth: 720, paddingBottom: 42, paddingHorizontal: 22, paddingTop: 16, width: '100%' },
   header: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -22,6 +22,12 @@ export const styles = StyleSheet.create({
   },
   title: { color: colors.text, fontSize: 20, fontWeight: '800' },
   headerSpacer: { width: 42 },
+  formIntro: { alignItems: 'flex-start', backgroundColor: colors.greenSoft, borderColor: '#D7E3D8', borderCurve: 'continuous', borderRadius: 25, borderWidth: 1, flexDirection: 'row', gap: 13, padding: 17 },
+  formIntroIcon: { alignItems: 'center', backgroundColor: colors.white, borderCurve: 'continuous', borderRadius: 13, height: 40, justifyContent: 'center', width: 40 },
+  formIntroCopy: { flex: 1, gap: 4, paddingTop: 1 },
+  formIntroEyebrow: { color: colors.green, fontSize: 9, fontWeight: '800', letterSpacing: 1.1 },
+  formIntroTitle: { color: colors.text, fontSize: 15, fontWeight: '800', lineHeight: 20 },
+  formIntroText: { color: colors.muted, fontSize: 12, lineHeight: 17 },
   formCard: {
     backgroundColor: colors.white,
     borderColor: colors.border,
