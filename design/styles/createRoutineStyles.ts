@@ -25,6 +25,7 @@ export const styles = StyleSheet.create({
   formCard: {
     backgroundColor: colors.white,
     borderColor: colors.border,
+    borderCurve: 'continuous',
     borderRadius: 28,
     borderWidth: 1,
     gap: spacing.lg,
@@ -105,6 +106,7 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     backgroundColor: colors.white,
     borderColor: colors.border,
+    borderCurve: 'continuous',
     borderRadius: 20,
     borderWidth: 1,
     flexDirection: 'row',

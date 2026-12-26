@@ -5,8 +5,10 @@ import { colors } from '../theme';
 export const styles = StyleSheet.create({
   safeArea: { backgroundColor: colors.background, flex: 1 },
   page: { flexGrow: 1, padding: 20, paddingBottom: 36 },
-  header: { alignItems: 'center', flexDirection: 'row', gap: 10 },
-  title: { color: colors.text, flex: 1, fontSize: 28, fontWeight: '700' },
+  header: { alignItems: 'center', flexDirection: 'row', gap: 10, paddingTop: 8 },
+  heading: { flex: 1, gap: 5 },
+  eyebrow: { color: colors.green, fontSize: 10, fontWeight: '800', letterSpacing: 1.2 },
+  title: { color: colors.text, flex: 1, fontSize: 30, fontWeight: '700', letterSpacing: -0.5 },
   subtitle: { color: colors.muted, fontSize: 13, lineHeight: 19, marginBottom: 22, marginTop: 6 },
   archiveToggle: { alignSelf: 'flex-end', marginBottom: 16, marginTop: -12, paddingVertical: 8 },
   archiveToggleText: { color: colors.primary, fontSize: 13, fontWeight: '600' },
@@ -24,7 +26,7 @@ export const styles = StyleSheet.create({
   sectionTitle: { color: colors.text, fontSize: 15, fontWeight: '600' },
   detail: { color: colors.muted, fontSize: 11 },
   card: {
-    backgroundColor: colors.white, borderColor: colors.border, borderRadius: 26, borderWidth: 1,
+    backgroundColor: colors.white, borderColor: colors.border, borderCurve: 'continuous', borderRadius: 26, borderWidth: 1,
     gap: 14, padding: 18,
     shadowColor: '#252050', shadowOffset: { width: 0, height: 6 }, shadowOpacity: 0.045, shadowRadius: 16,
   },

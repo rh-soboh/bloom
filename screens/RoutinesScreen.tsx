@@ -96,7 +96,10 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.title}>My Routines</Text>
+          <View style={styles.heading}>
+            <Text style={styles.eyebrow}>YOUR ROUTINES</Text>
+            <Text style={styles.title}>My Routines</Text>
+          </View>
           {!isEmpty && !showArchived && (
             <Pressable accessibilityLabel="Create routine" accessibilityRole="button" onPress={onCreateRoutine} style={styles.addButton}>
               <Plus color={colors.primary} size={22} />

@@ -99,6 +99,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.header}>
           <View>
+            <Text style={styles.eyebrow}>TODAY, AT YOUR PACE</Text>
             <Text style={styles.title}>Welcome, {firstName}!</Text>
             <Text style={styles.date}>
               {currentDate.toLocaleDateString('en-IE', {

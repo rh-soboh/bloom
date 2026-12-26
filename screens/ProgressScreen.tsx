@@ -69,6 +69,7 @@ export function ProgressScreen({ userId }: Props) {
   return (
     <SafeAreaView style={styles.safeArea}>
       <ScrollView contentContainerStyle={styles.page}>
+        <Text style={styles.eyebrow}>NOTICE THE GROWTH</Text>
         <Text style={styles.title}>Progress</Text>
         <Text style={styles.subtitle}>Your completed habits this month</Text>
 
