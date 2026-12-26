@@ -22,7 +22,8 @@ alter table public.routines
 
 -- Archiving hides a routine while keeping its habits and completion history.
 alter table public.routines
-  add column if not exists is_archived boolean not null default false;
+  add column if not exists is_archived boolean not null default false,
+  add column if not exists icon text not null default 'sprout';
 
 -- A routine can contain many habits, but each habit belongs to one routine.
 create table if not exists public.habits (

@@ -50,6 +50,7 @@ export type Habit = {
 export type Routine = {
   id: string;
   name: string;
+  icon?: string | null;
   schedule_type: 'daily' | 'weekly';
   selected_days: number[]; // 0 = Sunday, 6 = Saturday.
   scheduled_time: string | null;

@@ -47,6 +47,10 @@ export const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 14,
   },
+  routineIconChoice: { alignItems: 'center', backgroundColor: colors.background, borderColor: colors.border, borderCurve: 'continuous', borderRadius: 16, borderWidth: 1, flexDirection: 'row', gap: 12, minHeight: 58, paddingHorizontal: 12 },
+  routineIconPreview: { alignItems: 'center', backgroundColor: colors.lavender, borderRadius: 12, height: 38, justifyContent: 'center', width: 38 },
+  routineIconName: { color: colors.text, flex: 1, fontSize: 14, fontWeight: '600' },
+  routineIconAction: { color: colors.primary, fontSize: 13, fontWeight: '700' },
   scheduleOptions: {
     backgroundColor: colors.lavender,
     borderRadius: 18,

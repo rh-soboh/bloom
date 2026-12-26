@@ -74,7 +74,7 @@ EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-publishable-key
 
 3. Run `supabase-schema.sql` in the Supabase SQL Editor.
 
-For an existing database, run `supabase/migrations/20261224000000_add_habit_icons.sql` in the Supabase SQL Editor to enable saving habit icons. Existing habits keep the sprout icon.
+For an existing database, run `supabase/migrations/20261224000000_add_habit_icons.sql` and `supabase/migrations/20261226010000_add_routine_icons.sql` in the Supabase SQL Editor to enable saving habit and routine icons. Existing routines and habits keep the sprout icon.
 
 4. Start the app:
 

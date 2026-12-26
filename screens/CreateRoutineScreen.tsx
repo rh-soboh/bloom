@@ -30,6 +30,8 @@ type Props = {
   userId: string;
 };
 
+type IconPickerTarget = { type: 'habit'; index: number } | { type: 'routine' };
+
 type HabitDraft = {
   id?: string;
   title: string;
@@ -46,8 +48,16 @@ function habitSaveError(error: { message: string; code?: string }) {
   return error.message;
 }
 
+function routineSaveError(error: { message: string; code?: string }) {
+  if ((error.code === 'PGRST204' || error.code === '42703') && error.message.includes('icon')) {
+    return 'Routine icons need a database update first. Run the routine icons migration in your Supabase SQL Editor.';
+  }
+  return error.message;
+}
+
 export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Props) {
   const [routineName, setRoutineName] = useState(routine?.name ?? '');
+  const [routineIcon, setRoutineIcon] = useState(routine?.icon ?? 'sprout');
   const [scheduleType, setScheduleType] = useState<'daily' | 'weekly'>(routine?.schedule_type ?? 'daily');
   const [selectedDays, setSelectedDays] = useState<number[]>(routine?.selected_days ?? []);
   const [habitDrafts, setHabitDrafts] = useState<HabitDraft[]>(() =>
@@ -64,7 +74,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
   );
   const [scheduledTime, setScheduledTime] = useState(routine?.scheduled_time?.slice(0, 5) ?? '');
   const [isSaving, setIsSaving] = useState(false);
-  const [iconPickerIndex, setIconPickerIndex] = useState<number | null>(null);
+  const [iconPickerTarget, setIconPickerTarget] = useState<IconPickerTarget | null>(null);
 
   function updateHabitName(index: number, title: string) {
     setHabitDrafts(habitDrafts.map((habit, itemIndex) =>
@@ -190,6 +200,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
     const routineDetails = {
       name: cleanRoutineName,
+      icon: routineIcon,
       schedule_type: scheduleType,
       selected_days: scheduleType === 'weekly' ? selectedDays : [],
       scheduled_time: cleanTime || null,
@@ -207,7 +218,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
       if (error) {
         setIsSaving(false);
-        Alert.alert('Could not update routine', error.message);
+        Alert.alert('Could not update routine', routineSaveError(error));
         return;
       }
 
@@ -229,7 +240,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
     if (routineError) {
       setIsSaving(false);
-      Alert.alert('Could not save routine', routineError.message);
+      Alert.alert('Could not save routine', routineSaveError(routineError));
       return;
     }
 
@@ -260,16 +271,20 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      {iconPickerIndex !== null && (
+      {iconPickerTarget !== null && (
         <HabitIconPicker
           visible
-          selected={habitDrafts[iconPickerIndex].icon}
-          onClose={() => setIconPickerIndex(null)}
+          heading={iconPickerTarget.type === 'routine' ? 'Choose a routine icon' : 'Choose a habit icon'}
+          selected={iconPickerTarget.type === 'routine' ? routineIcon : habitDrafts[iconPickerTarget.index].icon}
+          onClose={() => setIconPickerTarget(null)}
           onSelect={(icon) => {
-            setHabitDrafts((drafts) => drafts.map((habit, index) =>
-              index === iconPickerIndex ? { ...habit, icon } : habit,
-            ));
-            setIconPickerIndex(null);
+            if (iconPickerTarget.type === 'routine') setRoutineIcon(icon);
+            else {
+              setHabitDrafts((drafts) => drafts.map((habit, index) =>
+                index === iconPickerTarget.index ? { ...habit, icon } : habit,
+              ));
+            }
+            setIconPickerTarget(null);
           }}
         />
       )}
@@ -300,6 +315,26 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
                 style={styles.input}
                 value={routineName}
               />
+            </View>
+
+            <View>
+              <Text style={styles.label}>Routine icon</Text>
+              {(() => {
+                const RoutineIcon = getHabitIcon(routineIcon).Icon;
+                return (
+                  <Pressable
+                    accessibilityLabel={`Choose routine icon, ${getHabitIcon(routineIcon).label}`}
+                    accessibilityRole="button"
+                    disabled={isSaving}
+                    onPress={() => setIconPickerTarget({ type: 'routine' })}
+                    style={styles.routineIconChoice}
+                  >
+                    <View style={styles.routineIconPreview}><RoutineIcon color={colors.primary} size={21} /></View>
+                    <Text style={styles.routineIconName}>{getHabitIcon(routineIcon).label}</Text>
+                    <Text style={styles.routineIconAction}>Change</Text>
+                  </Pressable>
+                );
+              })()}
             </View>
 
             <View>
@@ -367,7 +402,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
                     accessibilityLabel={`Choose icon for habit ${index + 1}`}
                     accessibilityRole="button"
                     disabled={isSaving}
-                    onPress={() => setIconPickerIndex(index)}
+                    onPress={() => setIconPickerTarget({ type: 'habit', index })}
                     style={styles.habitIconButton}
                   >
                     <HabitIcon color={colors.primary} size={21} />

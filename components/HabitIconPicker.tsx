@@ -6,11 +6,12 @@ import { habitIcons } from '../lib/habitIcons';
 type Props = {
   selected: string;
   visible: boolean;
+  heading?: string;
   onClose: () => void;
   onSelect: (id: string) => void;
 };
 
-export function HabitIconPicker({ selected, visible, onClose, onSelect }: Props) {
+export function HabitIconPicker({ selected, visible, heading = 'Choose an icon', onClose, onSelect }: Props) {
   return (
     <Modal
       allowSwipeDismissal={Platform.OS === 'ios'}
@@ -22,7 +23,7 @@ export function HabitIconPicker({ selected, visible, onClose, onSelect }: Props)
       <SafeAreaView style={styles.page}>
         <View style={styles.header}>
           <View style={styles.heading}>
-            <Text accessibilityRole="header" style={styles.title}>Choose an icon</Text>
+            <Text accessibilityRole="header" style={styles.title}>{heading}</Text>
             <Text style={styles.subtitle}>Pick a symbol for your habit.</Text>
           </View>
           <Pressable accessibilityRole="button" hitSlop={8} onPress={onClose} style={styles.close}>
