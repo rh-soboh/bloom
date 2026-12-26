@@ -15,6 +15,7 @@ import { colors } from '../design/theme';
 import { StepHabitTracker } from '../components/StepHabitTracker';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { UndoToast } from '../components/UndoToast';
+import { SoftBackdrop } from '../components/SoftBackdrop';
 import { getLocalDate, isRoutineScheduled } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
 import { isRoutineIconColumnMissing } from '../lib/routineIconSchema';
@@ -185,6 +186,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
 
   return (
     <SafeAreaView style={styles.safeArea}>
+      <SoftBackdrop />
       <ScrollView contentContainerStyle={styles.page}>
         <View style={styles.header}>
           <View>
