@@ -35,6 +35,7 @@ function formatCompletionDate(date: string) {
 
 export function ProgressScreen({ userId }: Props) {
   const [entries, setEntries] = useState<CompletionEntry[]>([]);
+  const [selectedDate, setSelectedDate] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [errorMessage, setErrorMessage] = useState('');
   const [currentDate, setCurrentDate] = useState(() => new Date());
@@ -82,6 +83,7 @@ export function ProgressScreen({ userId }: Props) {
     return groups;
   }, {});
   const dates = Object.keys(groupedEntries).sort((first, second) => second.localeCompare(first));
+  const visibleDates = selectedDate ? (groupedEntries[selectedDate] ? [selectedDate] : []) : dates;
   const groupedByRoutine = (date: string) => Object.values(groupedEntries[date].reduce<Record<string, {
     id: string;
     name: string;
@@ -140,11 +142,20 @@ export function ProgressScreen({ userId }: Props) {
                 if (day < 1 || day > daysInMonth) return <View key={`empty-${index}`} />;
                 const date = getLocalDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), day));
                 const hasCompletion = completedDates.has(date);
+                const isSelected = selectedDate === date;
                 return (
-                  <View key={date} testID={`calendar-day-${day}`} style={[styles.calendarDay, hasCompletion && styles.calendarDayComplete]}>
-                    <Text style={[styles.calendarDayText, hasCompletion && styles.calendarDayTextComplete]}>{day}</Text>
+                  <Pressable
+                    accessibilityLabel={`${date}, ${hasCompletion ? 'completed habits' : 'no completions'}`}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: isSelected }}
+                    key={date}
+                    onPress={() => setSelectedDate(isSelected ? null : date)}
+                    style={[styles.calendarDay, hasCompletion && styles.calendarDayComplete, isSelected && styles.calendarDaySelected]}
+                    testID={`calendar-day-${day}`}
+                  >
+                    <Text style={[styles.calendarDayText, hasCompletion && styles.calendarDayTextComplete, isSelected && styles.calendarDayTextSelected]}>{day}</Text>
                     {hasCompletion && <View style={styles.calendarDayDot} />}
-                  </View>
+                  </Pressable>
                 );
               })}
             </View>
@@ -161,13 +172,30 @@ export function ProgressScreen({ userId }: Props) {
               <Text style={styles.retryText}>Try again</Text>
             </Pressable>
           </View>
+        ) : selectedDate && visibleDates.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>A quiet day</Text>
+            <Text style={styles.emptyText}>No completed habits on {formatCompletionDate(selectedDate)}.</Text>
+            <Pressable accessibilityRole="button" onPress={() => setSelectedDate(null)} style={styles.clearDateButton}>
+              <Text style={styles.retryText}>Show the whole month</Text>
+            </Pressable>
+          </View>
         ) : dates.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyTitle}>No completed habits yet</Text>
             <Text style={styles.emptyText}>When you complete a habit, it will appear here by date.</Text>
           </View>
         ) : (
-          dates.map((date) => (
+          <>
+          {selectedDate && (
+            <View style={styles.filterNotice}>
+              <Text style={styles.filterNoticeText}>Showing {formatCompletionDate(selectedDate)}</Text>
+              <Pressable accessibilityRole="button" onPress={() => setSelectedDate(null)}>
+                <Text style={styles.filterClear}>Show all</Text>
+              </Pressable>
+            </View>
+          )}
+          {visibleDates.map((date) => (
             <View key={date} style={styles.dayGroup}>
               <View style={styles.dayHeader}>
                 <Text style={styles.dayTitle}>{formatCompletionDate(date)}</Text>
@@ -199,7 +227,8 @@ export function ProgressScreen({ userId }: Props) {
                 </View>
               ))}
             </View>
-          ))
+          ))}
+          </>
         )}
       </ScrollView>
     </SafeAreaView>

@@ -60,6 +60,17 @@ test('shows an empty state when there are no completion records', async () => {
   expect(screen.getByText('No completed habits yet')).toBeOnTheScreen();
 });
 
+test('filters the routine history by a selected calendar day', async () => {
+  const user = userEvent.setup();
+  await render(<ProgressScreen userId="user-1" />);
+
+  await user.press(screen.getByTestId('calendar-day-19'));
+  expect(screen.getByText('Showing Thursday, 19 November')).toBeOnTheScreen();
+  expect(screen.getByText('Finish report')).toBeOnTheScreen();
+  await user.press(screen.getByRole('button', { name: 'Show all' }));
+  expect(screen.queryByText('Showing Thursday, 19 November')).toBeNull();
+});
+
 test('can retry after a database error', async () => {
   order.mockResolvedValueOnce({ data: null, error: { message: 'Connection failed' } });
   const user = userEvent.setup();
