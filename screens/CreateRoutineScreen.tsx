@@ -77,6 +77,12 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
   const [scheduledTime, setScheduledTime] = useState(routine?.scheduled_time?.slice(0, 5) ?? '');
   const [isSaving, setIsSaving] = useState(false);
   const [iconPickerTarget, setIconPickerTarget] = useState<IconPickerTarget | null>(null);
+  const previewRoutineName = routineName.trim() || (routine ? 'Your routine' : 'Your new routine');
+  const previewDays = weekdays
+    .filter((day) => selectedDays.includes(day.value))
+    .map((day) => day.name.slice(0, 3))
+    .join(' · ');
+  const previewSchedule = scheduleType === 'daily' ? 'Every day' : previewDays || 'Choose your days';
 
   function updateHabitName(index: number, title: string) {
     setHabitDrafts(habitDrafts.map((habit, itemIndex) =>
@@ -337,6 +343,44 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
               <Text style={styles.formIntroEyebrow}>A LITTLE SPACE FOR YOU</Text>
               <Text style={styles.formIntroTitle}>Build a rhythm that feels doable.</Text>
               <Text style={styles.formIntroText}>Start with what matters today. You can always shape it later.</Text>
+            </View>
+          </View>
+
+          <View style={styles.previewCard}>
+            <View style={styles.previewHeader}>
+              <View style={styles.previewRoutineIcon}>
+                {(() => {
+                  const RoutineIcon = getHabitIcon(routineIcon).Icon;
+                  return <RoutineIcon color={colors.green} size={20} />;
+                })()}
+              </View>
+              <View style={styles.previewDetails}>
+                <Text style={styles.previewEyebrow}>YOUR ROUTINE, TAKING SHAPE</Text>
+                <Text numberOfLines={1} style={styles.previewTitle}>{previewRoutineName}</Text>
+                <Text style={styles.previewSchedule}>
+                  {previewSchedule}{scheduledTime ? ` · ${scheduledTime}` : ''}
+                </Text>
+              </View>
+              <View style={styles.previewCount}>
+                <Text style={styles.previewCountNumber}>{habitDrafts.length}</Text>
+                <Text style={styles.previewCountLabel}>{habitDrafts.length === 1 ? 'habit' : 'habits'}</Text>
+              </View>
+            </View>
+            <View style={styles.previewHabits}>
+              {habitDrafts.slice(0, 3).map((habit, index) => {
+                const HabitIcon = getHabitIcon(habit.icon).Icon;
+                return (
+                  <View key={habit.id ?? `preview-${index}`} style={styles.previewHabit}>
+                    <HabitIcon color={colors.primary} size={15} />
+                    <Text numberOfLines={1} style={styles.previewHabitTitle}>
+                      {habit.title.trim() || `Habit ${index + 1}`}
+                    </Text>
+                  </View>
+                );
+              })}
+              {habitDrafts.length > 3 && (
+                <Text style={styles.previewMore}>and {habitDrafts.length - 3} more</Text>
+              )}
             </View>
           </View>
 

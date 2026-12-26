@@ -56,6 +56,9 @@ test('creates a daily routine without an optional time', async () => {
   await render(<CreateRoutineScreen onCancel={jest.fn()} onSaved={onSaved} userId="user-1" />);
   await user.type(screen.getByPlaceholderText('For example: Morning Routine'), 'Morning');
   await user.type(screen.getByPlaceholderText('Habit 1'), 'Read a chapter');
+  expect(screen.getByText('Morning')).toBeOnTheScreen();
+  expect(screen.getByText('Read a chapter')).toBeOnTheScreen();
+  expect(screen.getByText('Every day')).toBeOnTheScreen();
   expect(screen.queryByRole('checkbox', { name: 'Monday' })).toBeNull();
   await user.press(screen.getByRole('button', { name: 'Save Routine' }));
 
