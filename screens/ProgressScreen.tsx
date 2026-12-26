@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Check } from 'lucide-react-native';
+import { Check, Sparkles } from 'lucide-react-native';
 import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/progressStyles';
@@ -101,9 +101,13 @@ export function ProgressScreen({ userId }: Props) {
         <Text style={styles.subtitle}>Your completed habits this month</Text>
 
         <View style={styles.summaryCard}>
-          <Text style={styles.summaryNumber}>{entries.length}</Text>
-          <View>
-            <Text style={styles.summaryLabel}>completed habits</Text>
+          <View style={styles.summaryIcon}><Sparkles color={colors.green} size={20} /></View>
+          <View style={styles.summaryCopy}>
+            <Text style={styles.summaryEyebrow}>YOUR MONTH, IN LITTLE WINS</Text>
+            <View style={styles.summaryLine}>
+              <Text style={styles.summaryNumber}>{entries.length}</Text>
+              <Text style={styles.summaryLabel}>{entries.length === 1 ? 'habit completed' : 'habits completed'}</Text>
+            </View>
             <Text style={styles.monthLabel}>{monthLabel}</Text>
           </View>
         </View>

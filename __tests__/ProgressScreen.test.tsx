@@ -42,7 +42,7 @@ test('loads this month for the signed-in user and groups completed habits by dat
   await render(<ProgressScreen userId="user-1" />);
 
   expect(supabase!.from).toHaveBeenCalledWith('habit_completions');
-  expect(select).toHaveBeenCalledWith('id, completed_on, habits!inner(title, routines!inner(name))');
+  expect(select).toHaveBeenCalledWith('id, completed_on, habits!inner(title, routines!inner(id, name, icon))');
   expect(eq).toHaveBeenCalledWith('user_id', 'user-1');
   expect(gte).toHaveBeenCalledWith('completed_on', '2026-11-01');
   expect(lt).toHaveBeenCalledWith('completed_on', '2026-12-01');

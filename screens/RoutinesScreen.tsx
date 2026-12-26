@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Archive, ArchiveRestore, Lightbulb, Pencil, Plus, Trash2 } from 'lucide-react-native';
+import { Archive, ArchiveRestore, Lightbulb, Pencil, Plus, Sparkles, Trash2 } from 'lucide-react-native';
 import { Alert, AppState, Image, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/routinesStyles';
@@ -65,6 +65,8 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
   const isEmpty = !isLoading && !errorMessage && routines.length === 0;
   const visibleRoutines = routines.filter((routine) => routine.is_archived === showArchived);
   const archivedCount = routines.filter((routine) => routine.is_archived).length;
+  const activeHabitCount = routines.filter((routine) => !routine.is_archived)
+    .reduce((count, routine) => count + routine.habits.length, 0);
 
   async function changeArchiveStatus(routine: Routine, isArchived: boolean) {
     const { error } = await supabase!.from('routines')
@@ -125,6 +127,34 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
         <Text style={styles.subtitle}>
           {isEmpty ? 'Your space for small, meaningful steps.' : 'A little structure. A lot more possibility.'}
         </Text>
+
+        {!isEmpty && !showArchived && (
+          <View style={styles.overviewCard}>
+            <View style={styles.overviewTop}>
+              <View style={styles.overviewIcon}><Sparkles color={colors.green} size={19} /></View>
+              <View style={styles.overviewCopy}>
+                <Text style={styles.overviewEyebrow}>YOUR RHYTHM</Text>
+                <Text style={styles.overviewTitle}>Made of little things that matter.</Text>
+              </View>
+            </View>
+            <View style={styles.overviewStats}>
+              <View style={styles.overviewMetric}>
+                <Text style={styles.overviewNumber}>{routines.length - archivedCount}</Text>
+                <Text style={styles.overviewLabel}>routines</Text>
+              </View>
+              <View style={styles.overviewDivider} />
+              <View style={styles.overviewMetric}>
+                <Text style={styles.overviewNumber}>{activeHabitCount}</Text>
+                <Text style={styles.overviewLabel}>small habits</Text>
+              </View>
+              <View style={styles.overviewDivider} />
+              <View style={styles.overviewMetric}>
+                <Text style={styles.overviewNumber}>{archivedCount}</Text>
+                <Text style={styles.overviewLabel}>resting</Text>
+              </View>
+            </View>
+          </View>
+        )}
 
         {!isLoading && !errorMessage && routines.length > 0 && (
           <Pressable
