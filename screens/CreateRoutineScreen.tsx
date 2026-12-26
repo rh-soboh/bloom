@@ -20,7 +20,7 @@ import { supabase } from '../lib/supabase';
 import { SuggestedHabitPicker } from '../components/SuggestedHabitPicker';
 import { HabitIconPicker } from '../components/HabitIconPicker';
 import { getHabitIcon } from '../lib/habitIcons';
-import type { SuggestedHabit } from '../lib/suggestedHabits';
+import type { DefaultHabit, SuggestedHabit } from '../lib/suggestedHabits';
 import type { Routine, TrackingMethod, TrackingUnit } from '../types';
 
 type Props = {
@@ -76,7 +76,7 @@ export function CreateRoutineScreen({ onCancel, onSaved, routine, userId }: Prop
     setHabitDrafts(habitDrafts.filter((_, itemIndex) => itemIndex !== index));
   }
 
-  function addSuggestedHabit(habit: SuggestedHabit) {
+  function addSuggestedHabit(habit: SuggestedHabit | DefaultHabit) {
     const newHabit = {
       title: habit.title,
       icon: 'sprout',

@@ -46,6 +46,8 @@ Day 14: added a Progress tab showing the signed-in user's completed habits for t
 
 Day 15: completed the Iteration 2 review and updated the app version to `0.2.0`. The final review checks the scheduled Today list, routine creation and editing, archive and restore, and monthly completion history. Automated tests use a mocked Supabase client, so live account and database behaviour should also be checked in Expo Go. Run the updated `supabase-schema.sql` before using archive and restore if the `is_archived` column is not yet in Supabase.
 
+Follow-up: the routine form now has a small **Default habits** section for manual check-ins, separate from the optional step tracker. Step counts are read on iPhone while Bloom is open. Health sync and reliable background step history are not connected. Other proposed trackers are deferred. See [the tracking scope](ITERATION_2_TRACKING_PLAN.md).
+
 The daily tasks are in [ITERATION_2_PLAN.md](ITERATION_2_PLAN.md).
 
 ## Technology

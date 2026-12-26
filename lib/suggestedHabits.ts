@@ -10,6 +10,23 @@ export type SuggestedHabit = {
   source: 'step data' | 'GPS' | 'health data' | 'screen time';
 };
 
+export type DefaultHabit = {
+  id: string;
+  title: string;
+  description: string;
+  method: 'manual';
+  unit: null;
+  target: null;
+};
+
+// Simple starter ideas use a manual check-in, so they work on every device.
+export const defaultHabits: DefaultHabit[] = [
+  { id: 'drink-water', title: 'Drink water', description: 'Take a moment to hydrate.', method: 'manual', unit: null, target: null },
+  { id: 'read', title: 'Read', description: 'Make a little time for a book.', method: 'manual', unit: null, target: null },
+  { id: 'stretch', title: 'Stretch', description: 'Pause for a few minutes of movement.', method: 'manual', unit: null, target: null },
+  { id: 'meditate', title: 'Meditate', description: 'Take a quiet moment for yourself.', method: 'manual', unit: null, target: null },
+];
+
 // Suggestions describe measurable habits; device integrations are added separately.
 export const suggestedHabits: SuggestedHabit[] = [
   {

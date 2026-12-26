@@ -3,6 +3,7 @@ import { StyleSheet } from 'react-native';
 import { colors, spacing } from '../theme';
 
 export const styles = StyleSheet.create({
+  suggestions: { gap: spacing.lg },
   section: { gap: spacing.sm },
   title: { color: colors.text, fontSize: 18, fontWeight: '800' },
   note: { color: colors.muted, fontSize: 13, lineHeight: 19 },
