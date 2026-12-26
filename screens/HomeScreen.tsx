@@ -14,6 +14,7 @@ import { styles } from '../design/styles/homeStyles';
 import { colors } from '../design/theme';
 import { StepHabitTracker } from '../components/StepHabitTracker';
 import { ScreenSkeleton } from '../components/ScreenSkeleton';
+import { UndoToast } from '../components/UndoToast';
 import { getLocalDate, isRoutineScheduled } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
 import { supabase } from '../lib/supabase';
@@ -31,6 +32,8 @@ function getCompletionForDate(habit: Habit, date: string) {
 
 export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
   const [routines, setRoutines] = useState<Routine[]>([]);
+  const [pendingHabitIds, setPendingHabitIds] = useState<Set<string>>(() => new Set());
+  const [undoAction, setUndoAction] = useState<{ habitId: string; title: string; restoreComplete: boolean } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [currentDate, setCurrentDate] = useState(() => new Date());
   const today = getLocalDate(currentDate);
@@ -60,20 +63,88 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
     return () => subscription.remove();
   }, [userId]);
 
-  async function toggleHabit(habit: Habit) {
-    const todaysCompletion = getCompletionForDate(habit, today);
+  function setHabitCompletion(habitId: string, isComplete: boolean) {
+    setRoutines((current) => current.map((routine) => ({
+      ...routine,
+      habits: routine.habits.map((habit) => {
+        if (habit.id !== habitId) return habit;
+        const completions = habit.habit_completions.filter((completion) => completion.completed_on !== today);
+        return {
+          ...habit,
+          habit_completions: isComplete
+            ? [...completions, { id: `optimistic-${habitId}-${today}`, completed_on: today }]
+            : completions,
+        };
+      }),
+    })));
+  }
 
-    // Delete an existing completion or insert a new one for today.
-    const result = todaysCompletion
-      ? await supabase!.from('habit_completions').delete().eq('id', todaysCompletion.id)
-      : await supabase!.from('habit_completions').insert({
-        completed_on: today,
-        habit_id: habit.id,
-        user_id: userId,
+  async function saveHabitCompletion(habitId: string, isComplete: boolean) {
+    if (isComplete) {
+      return supabase!.from('habit_completions').upsert({
+        completed_on: today, habit_id: habitId, user_id: userId,
+      }, { onConflict: 'habit_id,user_id,completed_on', ignoreDuplicates: true });
+    }
+    return supabase!.from('habit_completions').delete()
+      .eq('habit_id', habitId).eq('user_id', userId).eq('completed_on', today);
+  }
+
+  async function updateHabit(habit: Habit, isComplete: boolean, showUndo: boolean) {
+    const previousComplete = Boolean(getCompletionForDate(habit, today));
+    if (previousComplete === isComplete || pendingHabitIds.has(habit.id)) return;
+    setPendingHabitIds((current) => new Set(current).add(habit.id));
+    setHabitCompletion(habit.id, isComplete);
+    let saved = false;
+
+    try {
+      const { error } = await saveHabitCompletion(habit.id, isComplete);
+      if (error) {
+        setHabitCompletion(habit.id, previousComplete);
+        Alert.alert('Could not update habit', error.message);
+      } else saved = true;
+    } catch (error) {
+      setHabitCompletion(habit.id, previousComplete);
+      Alert.alert('Could not update habit', error instanceof Error ? error.message : 'Please try again.');
+    } finally {
+      setPendingHabitIds((current) => {
+        const next = new Set(current);
+        next.delete(habit.id);
+        return next;
       });
+    }
+    if (saved && showUndo) {
+      setUndoAction({ habitId: habit.id, title: habit.title, restoreComplete: previousComplete });
+    }
+  }
 
-    if (result.error) Alert.alert('Could not update habit', result.error.message);
-    else loadRoutines();
+  function toggleHabit(habit: Habit) {
+    updateHabit(habit, !getCompletionForDate(habit, today), true);
+  }
+
+  function undoHabitCompletion() {
+    if (!undoAction) return;
+    const { habitId, restoreComplete } = undoAction;
+    setUndoAction(null);
+    setHabitCompletion(habitId, restoreComplete);
+    setPendingHabitIds((current) => new Set(current).add(habitId));
+    void (async () => {
+      try {
+        const { error } = await saveHabitCompletion(habitId, restoreComplete);
+        if (error) {
+          setHabitCompletion(habitId, !restoreComplete);
+          Alert.alert('Could not undo habit update', error.message);
+        }
+      } catch (error: unknown) {
+        setHabitCompletion(habitId, !restoreComplete);
+        Alert.alert('Could not undo habit update', error instanceof Error ? error.message : 'Please try again.');
+      } finally {
+        setPendingHabitIds((current) => {
+          const next = new Set(current);
+          next.delete(habitId);
+          return next;
+        });
+      }
+    })();
   }
 
   if (isLoading) {
@@ -239,6 +310,13 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
           <Text style={styles.createButtonText}>Add Routine</Text>
         </Pressable>
       </ScrollView>
+      {undoAction && (
+        <UndoToast
+          message={`${undoAction.title} ${undoAction.restoreComplete ? 'marked incomplete' : 'completed'}`}
+          onDismiss={() => setUndoAction(null)}
+          onUndo={undoHabitCompletion}
+        />
+      )}
     </SafeAreaView>
   );
 }

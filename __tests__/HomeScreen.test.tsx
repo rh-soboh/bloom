@@ -1,5 +1,5 @@
 import { AppState, type AppStateStatus } from 'react-native';
-import { act, render, screen, userEvent, within } from '@testing-library/react-native';
+import { act, render, screen, userEvent, waitFor, within } from '@testing-library/react-native';
 
 import { supabase } from '../lib/supabase';
 import { HomeScreen } from '../screens/HomeScreen';
@@ -34,7 +34,9 @@ const routines: Routine[] = [
 const order = jest.fn();
 const routineFilters = jest.fn();
 const archivedFilter = jest.fn();
-const insertCompletion = jest.fn();
+const upsertCompletion = jest.fn();
+const deleteCompletion = jest.fn();
+const deleteFilters = { eq: deleteCompletion };
 let onAppStateChange: (state: AppStateStatus) => void;
 
 beforeEach(() => {
@@ -45,9 +47,10 @@ beforeEach(() => {
     return { remove: jest.fn() };
   });
   order.mockResolvedValue({ data: routines, error: null });
-  insertCompletion.mockResolvedValue({ error: null });
+  upsertCompletion.mockResolvedValue({ error: null });
+  deleteCompletion.mockReturnValue(deleteFilters);
   (supabase!.from as jest.Mock).mockImplementation((table: string) => {
-    if (table === 'habit_completions') return { insert: insertCompletion };
+    if (table === 'habit_completions') return { upsert: upsertCompletion, delete: () => ({ eq: deleteCompletion }) };
     return { select: () => ({ eq: routineFilters }) };
   });
   routineFilters.mockReturnValue({ eq: archivedFilter });
@@ -83,14 +86,38 @@ test('distinguishes no routines from routines not scheduled today', async () => 
   expect(screen.queryByText('Your fresh start begins here')).toBeNull();
 });
 
-test('saves the local completion date and user for a visible habit', async () => {
+test('optimistically completes a habit and saves an idempotent completion', async () => {
   const user = userEvent.setup();
   await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
   await user.press(screen.getByRole('checkbox', { name: 'Monday revision' }));
 
-  expect(insertCompletion).toHaveBeenCalledWith({
+  expect(upsertCompletion).toHaveBeenCalledWith({
     habit_id: 'monday-habit', user_id: 'user-1', completed_on: '2026-11-09',
-  });
+  }, { onConflict: 'habit_id,user_id,completed_on', ignoreDuplicates: true });
+  expect(screen.getByRole('checkbox', { name: 'Monday revision', checked: true })).toBeOnTheScreen();
+  expect(screen.getByRole('button', { name: 'Undo' })).toBeOnTheScreen();
+});
+
+test('undoes a completed habit', async () => {
+  const user = userEvent.setup();
+  await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
+  await user.press(screen.getByRole('checkbox', { name: 'Monday revision' }));
+  await user.press(screen.getByRole('button', { name: 'Undo' }));
+
+  await waitFor(() => expect(screen.getByRole('checkbox', { name: 'Monday revision', checked: false })).toBeOnTheScreen());
+  expect(deleteCompletion).toHaveBeenCalledWith('completed_on', '2026-11-09');
+  expect(deleteCompletion).toHaveBeenCalledWith('user_id', 'user-1');
+  expect(deleteCompletion).toHaveBeenCalledWith('habit_id', 'monday-habit');
+});
+
+test('rolls back optimistic completion when the save fails', async () => {
+  upsertCompletion.mockResolvedValueOnce({ error: { message: 'Network unavailable' } });
+  const user = userEvent.setup();
+  await render(<HomeScreen onCreateRoutine={jest.fn()} userId="user-1" />);
+  await user.press(screen.getByRole('checkbox', { name: 'Monday revision' }));
+
+  expect(screen.getByRole('checkbox', { name: 'Monday revision', checked: false })).toBeOnTheScreen();
+  expect(screen.queryByRole('button', { name: 'Undo' })).toBeNull();
 });
 
 test('refreshes scheduled habits when the app returns on the next day', async () => {
