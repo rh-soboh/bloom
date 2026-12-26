@@ -1,8 +1,9 @@
 import { useEffect, useState } from 'react';
-import { ActivityIndicator, AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { AppState, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/progressStyles';
 import { colors } from '../design/theme';
+import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { getLocalDate } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 
@@ -82,7 +83,7 @@ export function ProgressScreen({ userId }: Props) {
         </View>
 
         {isLoading ? (
-          <ActivityIndicator accessibilityLabel="Loading progress" color={colors.primary} size="large" />
+          <ScreenSkeleton variant="progress" />
         ) : errorMessage ? (
           <View style={styles.message}>
             <Text style={styles.emptyTitle}>Could not load progress</Text>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Check, LogOut, Plus, Sprout } from 'lucide-react-native';
 import {
-  ActivityIndicator,
   Alert,
   AppState,
   Pressable,
@@ -14,6 +13,7 @@ import {
 import { styles } from '../design/styles/homeStyles';
 import { colors } from '../design/theme';
 import { StepHabitTracker } from '../components/StepHabitTracker';
+import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { getLocalDate, isRoutineScheduled } from '../lib/dates';
 import { getHabitIcon } from '../lib/habitIcons';
 import { supabase } from '../lib/supabase';
@@ -78,9 +78,11 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
 
   if (isLoading) {
     return (
-      <View style={styles.loadingPage}>
-        <ActivityIndicator color={colors.primary} size="large" />
-      </View>
+      <SafeAreaView style={styles.safeArea}>
+        <ScrollView contentContainerStyle={styles.page}>
+          <ScreenSkeleton variant="today" />
+        </ScrollView>
+      </SafeAreaView>
     );
   }
 

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Archive, ArchiveRestore, CalendarDays, Lightbulb, Pencil, Plus, Sun, Trash2 } from 'lucide-react-native';
-import { ActivityIndicator, Alert, AppState, Image, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
+import { Alert, AppState, Image, Pressable, SafeAreaView, ScrollView, Text, View } from 'react-native';
 
 import { styles } from '../design/styles/routinesStyles';
 import { colors } from '../design/theme';
+import { ScreenSkeleton } from '../components/ScreenSkeleton';
 import { getLocalDate, getScheduleLabel, isRoutineScheduled } from '../lib/dates';
 import { supabase } from '../lib/supabase';
 import type { Routine } from '../types';
@@ -124,7 +125,7 @@ export function RoutinesScreen({ onCreateRoutine, onEditRoutine, userId }: Props
         )}
 
         {isLoading ? (
-          <ActivityIndicator color={colors.primary} size="large" />
+          <ScreenSkeleton variant="routines" />
         ) : errorMessage ? (
           <View style={styles.message}>
             <Text style={styles.emptyTitle}>Could not load routines</Text>
