@@ -141,7 +141,9 @@ export function ProgressScreen({ userId }: Props) {
               <View style={styles.calendarHeading}>
                 <Text style={styles.calendarTitle}>{monthLabel}</Text>
                 <Text style={styles.calendarSubtitle}>
-                  {completedDayCount === 0 ? 'A fresh page to begin' : `${completedDayCount} days with a small win`}
+                  {completedDayCount === 0
+                    ? 'A fresh page to begin'
+                    : `${completedDayCount} ${completedDayCount === 1 ? 'day' : 'days'} with a small win`}
                 </Text>
               </View>
               <Pressable
@@ -161,7 +163,9 @@ export function ProgressScreen({ userId }: Props) {
               ))}
             {Array.from({ length: calendarCellCount }, (_, index) => {
                 const day = index - monthStart.getDay() + 1;
-                if (day < 1 || day > daysInMonth) return <View key={`empty-${index}`} />;
+                if (day < 1 || day > daysInMonth) {
+                  return <View key={`empty-${index}`} style={styles.calendarEmptyDay} testID={`calendar-empty-${index}`} />;
+                }
                 const date = getLocalDate(new Date(currentDate.getFullYear(), currentDate.getMonth(), day));
                 const hasCompletion = completedDates.has(date);
                 const isSelected = selectedDate === date;

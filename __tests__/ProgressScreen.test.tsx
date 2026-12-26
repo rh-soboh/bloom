@@ -47,6 +47,7 @@ test('loads this month for the signed-in user and groups completed habits by dat
   expect(gte).toHaveBeenCalledWith('completed_on', '2026-11-01');
   expect(lt).toHaveBeenCalledWith('completed_on', '2026-12-01');
   expect(screen.getByTestId('calendar-day-2')).toHaveTextContent('2');
+  expect(screen.getByText('1 day with a small win')).toBeOnTheScreen();
   expect(screen.getByText('Thursday, 19 November')).toBeOnTheScreen();
   expect(screen.getByText('Finish report')).toBeOnTheScreen();
   expect(screen.getByText('Study')).toBeOnTheScreen();
@@ -73,6 +74,16 @@ test('browses completion history by month and prevents moving into a future mont
   expect(gte).toHaveBeenLastCalledWith('completed_on', '2026-10-01');
   expect(lt).toHaveBeenLastCalledWith('completed_on', '2026-11-01');
   expect(screen.getByRole('button', { name: 'Next month' })).toBeEnabled();
+});
+
+test('keeps leading and trailing calendar cells in place for December 2026', async () => {
+  jest.setSystemTime(new Date(2026, 11, 26, 12));
+  await render(<ProgressScreen userId="user-1" />);
+
+  expect(screen.getByTestId('calendar-empty-0')).toBeOnTheScreen();
+  expect(screen.getByTestId('calendar-empty-1')).toBeOnTheScreen();
+  expect(screen.getByTestId('calendar-day-1')).toBeOnTheScreen();
+  expect(screen.getByTestId('calendar-empty-34')).toBeOnTheScreen();
 });
 
 test('filters the routine history by a selected calendar day', async () => {

@@ -31,6 +31,7 @@ export const styles = StyleSheet.create({
   calendarLegendText: { color: colors.muted, fontSize: 10, fontWeight: '600' },
   calendarGrid: { flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 5 },
   weekdayLabel: { color: colors.muted, fontSize: 10, fontWeight: '700', paddingBottom: 5, textAlign: 'center', width: '13.3%' },
+  calendarEmptyDay: { height: 37, width: '13.3%' },
   calendarDay: { alignItems: 'center', backgroundColor: colors.background, borderCurve: 'continuous', borderRadius: 13, height: 37, justifyContent: 'center', width: '13.3%' },
   calendarDayComplete: { backgroundColor: colors.greenSoft },
   calendarDaySelected: { backgroundColor: colors.primary, borderColor: colors.primary, borderWidth: 1 },
