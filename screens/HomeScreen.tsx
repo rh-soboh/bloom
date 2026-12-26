@@ -179,6 +179,7 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
   const completedCount = habits.filter((habit) =>
     Boolean(getCompletionForDate(habit, today)),
   ).length;
+  const progressPercent = habits.length ? Math.round((completedCount / habits.length) * 100) : 0;
 
   const firstName = fullName?.trim().split(' ')[0] || 'there';
 
@@ -212,21 +213,30 @@ export function HomeScreen({ fullName, onCreateRoutine, userId }: Props) {
         </View>
 
         <View style={styles.summaryCard}>
-          <View style={styles.progressCircle}>
-            <Text style={styles.progressNumber}>{completedCount}/{habits.length}</Text>
-            <Text style={styles.progressLabel}>done</Text>
+          <View style={styles.summaryTop}>
+            <View style={styles.summaryIcon}><Sprout color={colors.green} size={21} /></View>
+            <View style={styles.summaryText}>
+              <Text style={styles.summaryTitle}>Today’s rhythm</Text>
+              <Text style={styles.summaryDescription}>
+                {habits.length === 0
+                  ? routines.length === 0
+                    ? 'A few small habits can make a lovely start.'
+                    : 'A little room to reset today.'
+                  : completedCount === habits.length
+                    ? 'You showed up for every little thing.'
+                    : 'Every small thing you finish counts.'}
+              </Text>
+            </View>
           </View>
-          <View style={styles.summaryText}>
-            <Text style={styles.summaryTitle}>Today’s progress</Text>
-            <Text style={styles.summaryDescription}>
-              {habits.length === 0
-                ? routines.length === 0
-                  ? 'Create your first routine to begin.'
-                  : 'Nothing is scheduled for today.'
-                : completedCount === habits.length
-                  ? 'Everything is complete. Well done!'
-                  : 'Small steps still count. Keep going!'}
-            </Text>
+          <View style={styles.summaryProgressRow}>
+            <View style={styles.summaryProgressTrack}>
+              <View style={[styles.summaryProgressFill, { width: `${progressPercent}%` }]} />
+            </View>
+            <Text style={styles.summaryPercent}>{progressPercent}%</Text>
+          </View>
+          <View style={styles.summaryFooter}>
+            <Text style={styles.summaryCount}>{completedCount} of {habits.length} habits</Text>
+            <Text style={styles.summaryFootnote}>at your own pace</Text>
           </View>
         </View>
 

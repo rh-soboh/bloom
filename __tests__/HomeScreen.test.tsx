@@ -68,7 +68,7 @@ test('shows daily and selected weekly habits and counts only those habits', asyn
   expect(screen.getByRole('checkbox', { name: 'Daily reading', checked: true })).toBeOnTheScreen();
   expect(screen.getByRole('checkbox', { name: 'Monday revision' })).toBeOnTheScreen();
   expect(screen.queryByText('Tuesday exercise')).toBeNull();
-  expect(screen.getByText('1/2')).toBeOnTheScreen();
+  expect(screen.getByText('50%')).toBeOnTheScreen();
   expect(within(screen.getByTestId('routine-daily')).getByRole('checkbox', { name: 'Daily reading' })).toBeOnTheScreen();
   expect(within(screen.getByTestId('routine-daily')).getByText('1 / 1 done')).toBeOnTheScreen();
   expect(within(screen.getByTestId('routine-monday')).getByText('0 / 1 done')).toBeOnTheScreen();
@@ -127,7 +127,7 @@ test('refreshes scheduled habits when the app returns on the next day', async ()
 
   expect(screen.queryByText('Monday revision')).toBeNull();
   expect(screen.getByRole('checkbox', { name: 'Tuesday exercise' })).toBeOnTheScreen();
-  expect(screen.getByText('0/2')).toBeOnTheScreen();
+  expect(screen.getByText('0%')).toBeOnTheScreen();
 });
 
 test('shows step tracking within its routine', async () => {
