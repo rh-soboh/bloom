@@ -49,6 +49,7 @@ export function WelcomeScreen({ onCreateAccount, onLogin }: Props) {
         onScroll={(event) => updateScrollProgress(event.nativeEvent.contentOffset.y)}
         scrollEventThrottle={16}
         showsVerticalScrollIndicator={false}
+        stickyHeaderIndices={Platform.OS === 'web' ? [] : [5, 6, 7]}
       >
         <View style={styles.navWrap}>
           <View style={styles.nav}>
@@ -117,23 +118,23 @@ export function WelcomeScreen({ onCreateAccount, onLogin }: Props) {
           <Text style={styles.eyebrow}>GROW AT YOUR OWN PACE</Text>
           <Text accessibilityRole="header" style={styles.sectionTitle}>Small steps make a softer path.</Text>
           <Text style={styles.sectionDescription}>No perfect streak required. Just a little space to begin again.</Text>
-          <View style={styles.stack}>
-            {journeyCards.map((card, index) => (
-              <View
-                key={card.tag}
-                style={[
-                  styles.journeyCard,
-                  { backgroundColor: card.color, top: 84 + index * 12, zIndex: index + 1 },
-                  Platform.OS === 'web' && styles.webStickyCard,
-                ]}
-              >
-                <Text style={styles.journeyTag}>{card.tag}</Text>
-                <Text style={styles.journeyTitle}>{card.title}</Text>
-                <Text style={styles.journeyBody}>{card.body}</Text>
-              </View>
-            ))}
-          </View>
         </View>
+
+        {journeyCards.map((card, index) => (
+          <View
+            key={card.tag}
+            testID={`journey-card-${index + 1}`}
+            style={[
+              styles.journeyCard,
+              { backgroundColor: card.color, zIndex: index + 1 },
+              Platform.OS === 'web' && [styles.webStickyCard, { top: 84 + index * 12 }],
+            ]}
+          >
+            <Text style={styles.journeyTag}>{card.tag}</Text>
+            <Text style={styles.journeyTitle}>{card.title}</Text>
+            <Text style={styles.journeyBody}>{card.body}</Text>
+          </View>
+        ))}
 
         <View style={styles.section}>
           <Text style={styles.eyebrow}>A PEEK INSIDE</Text>
